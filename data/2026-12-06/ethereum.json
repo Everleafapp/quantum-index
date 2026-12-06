@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "ethereum",
+  "name": "Ethereum",
+  "family": "evm",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T15:57:25.613Z",
+  "window": {
+    "unit": "block",
+    "from": 26572177,
+    "to": 26572181,
+    "blocks": 5
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 26572194,
+    "to": 26572197
+  },
+  "population": 2003,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 397,
+    "excluded": {
+      "contract": 97,
+      "unread": 0
+    },
+    "seed": "ethereum:26572177-26572181",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 276,
+    "share": 0.92,
+    "ci95": [
+      0.883726,
+      0.945654
+    ]
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "57279463497920586034600",
+    "revealed": "57276201572395681251474",
+    "share": 0.999943,
+    "maxSingleShare": 0.362138
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 189,
+      "revealed": 189,
+      "revealedShare": 1,
+      "balance": {
+        "total": "34738198934519077786275",
+        "revealed": "34738198934519077786275",
+        "share": 1,
+        "maxSingleShare": 0.361621
+      }
+    },
+    "receivedOnly": {
+      "size": 111,
+      "revealed": 87,
+      "revealedShare": 0.783784,
+      "balance": {
+        "total": "22541264563401508248325",
+        "revealed": "22538002637876603465199",
+        "share": 0.999855,
+        "maxSingleShare": 0.920227
+      }
+    }
+  },
+  "requests": {
+    "eth.drpc.org": 3,
+    "ethereum-rpc.publicnode.com": 407,
+    "mainnet.rpc.sentio.xyz": 1
+  },
+  "notes": [
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

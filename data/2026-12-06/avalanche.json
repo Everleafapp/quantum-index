@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "avalanche",
+  "name": "Avalanche C-Chain",
+  "family": "evm",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T15:59:34.658Z",
+  "window": {
+    "unit": "block",
+    "from": 102397696,
+    "to": 102398295,
+    "blocks": 600
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 102398438,
+    "to": 102398527
+  },
+  "population": 1110,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 425,
+    "excluded": {
+      "contract": 125,
+      "unread": 0
+    },
+    "seed": "avalanche:102397696-102398295",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 273,
+    "share": 0.91,
+    "ci95": [
+      0.872222,
+      0.93741
+    ]
+  },
+  "balance": {
+    "symbol": "AVAX",
+    "decimals": 18,
+    "total": "1613618811335372364675946",
+    "revealed": "1613603120345739873334514",
+    "share": 0.99999,
+    "maxSingleShare": 0.283852
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 242,
+      "revealed": 242,
+      "revealedShare": 1,
+      "balance": {
+        "total": "1596369501470535661868812",
+        "revealed": "1596369501470535661868812",
+        "share": 1,
+        "maxSingleShare": 0.286919
+      }
+    },
+    "receivedOnly": {
+      "size": 58,
+      "revealed": 31,
+      "revealedShare": 0.534483,
+      "balance": {
+        "total": "17249309864836702807134",
+        "revealed": "17233618875204211465702",
+        "share": 0.99909,
+        "maxSingleShare": 0.838651
+      }
+    }
+  },
+  "requests": {
+    "api.avax.network": 1116,
+    "avalanche-c-chain-rpc.publicnode.com": 36,
+    "avalanche.drpc.org": 8
+  },
+  "notes": [
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

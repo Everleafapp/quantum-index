@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "base",
+  "name": "Base",
+  "family": "evm",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T16:02:36.529Z",
+  "window": {
+    "unit": "block",
+    "from": 66911000,
+    "to": 66911057,
+    "blocks": 58
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 66911298,
+    "to": 66912904
+  },
+  "population": 2520,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 364,
+    "excluded": {
+      "contract": 64,
+      "unread": 0
+    },
+    "seed": "base:66911000-66911057",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 273,
+    "share": 0.91,
+    "ci95": [
+      0.872222,
+      0.93741
+    ]
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "73217208254965380417",
+    "revealed": "73217208254965380417",
+    "share": 1,
+    "maxSingleShare": 0.349312
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 152,
+      "revealed": 152,
+      "revealedShare": 1,
+      "balance": {
+        "total": "60951368335574799907",
+        "revealed": "60951368335574799907",
+        "share": 1,
+        "maxSingleShare": 0.419607
+      }
+    },
+    "receivedOnly": {
+      "size": 148,
+      "revealed": 121,
+      "revealedShare": 0.817568,
+      "balance": {
+        "total": "12265839919390580510",
+        "revealed": "12265839919390580510",
+        "share": 1,
+        "maxSingleShare": 0.815064
+      }
+    }
+  },
+  "requests": {
+    "base-rpc.publicnode.com": 272,
+    "base.drpc.org": 998,
+    "base.rpc.sentio.xyz": 2
+  },
+  "notes": [
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

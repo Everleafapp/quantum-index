@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "arbitrum",
+  "name": "Arbitrum One",
+  "family": "evm",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T15:58:38.187Z",
+  "window": {
+    "unit": "block",
+    "from": 530828139,
+    "to": 530828454,
+    "blocks": 316
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 530828743,
+    "to": 530829060
+  },
+  "population": 1769,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 437,
+    "excluded": {
+      "contract": 137,
+      "unread": 0
+    },
+    "seed": "arbitrum:530828139-530828454",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 287,
+    "share": 0.956667,
+    "ci95": [
+      0.927282,
+      0.974504
+    ]
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "2646341373980362993915",
+    "revealed": "2646005262710362993915",
+    "share": 0.999873,
+    "maxSingleShare": 0.931622
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 244,
+      "revealed": 244,
+      "revealedShare": 1,
+      "balance": {
+        "total": "2644857464319910224086",
+        "revealed": "2644857464319910224086",
+        "share": 1,
+        "maxSingleShare": 0.932145
+      }
+    },
+    "receivedOnly": {
+      "size": 56,
+      "revealed": 43,
+      "revealedShare": 0.767857,
+      "balance": {
+        "total": "1483909660452769829",
+        "revealed": "1147798390452769829",
+        "share": 0.773496,
+        "maxSingleShare": 0.563313
+      }
+    }
+  },
+  "requests": {
+    "arb1.arbitrum.io": 840
+  },
+  "notes": [
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

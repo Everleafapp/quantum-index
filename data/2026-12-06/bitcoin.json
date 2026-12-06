@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "bitcoin",
+  "name": "Bitcoin",
+  "family": "bitcoin",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T16:06:34.104Z",
+  "window": {
+    "unit": "block",
+    "from": 979024,
+    "to": 979026,
+    "blocks": 3
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 979028,
+    "to": 979028
+  },
+  "population": 646,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 300,
+    "excluded": {
+      "unread": 0
+    },
+    "seed": "bitcoin:979024-979026",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 189,
+    "share": 0.63,
+    "ci95": [
+      0.574044,
+      0.682669
+    ]
+  },
+  "balance": {
+    "symbol": "BTC",
+    "decimals": 8,
+    "total": "2812085213338",
+    "revealed": "2811154932807",
+    "share": 0.999669,
+    "maxSingleShare": 0.986939
+  },
+  "breakdown": {
+    "p2pk": {
+      "size": 0,
+      "revealed": 0,
+      "revealedShare": null,
+      "balance": {
+        "total": "0",
+        "revealed": "0",
+        "share": null,
+        "maxSingleShare": null
+      }
+    },
+    "p2pkh": {
+      "size": 34,
+      "revealed": 22,
+      "revealedShare": 0.647059,
+      "balance": {
+        "total": "1080994658",
+        "revealed": "1017462924",
+        "share": 0.941228,
+        "maxSingleShare": 0.460855
+      }
+    },
+    "p2wpkh": {
+      "size": 233,
+      "revealed": 137,
+      "revealedShare": 0.587983,
+      "balance": {
+        "total": "2806916935919",
+        "revealed": "2806375103644",
+        "share": 0.999807,
+        "maxSingleShare": 0.988757
+      }
+    },
+    "p2sh": {
+      "size": 15,
+      "revealed": 13,
+      "revealedShare": 0.866667,
+      "balance": {
+        "total": "3329058869",
+        "revealed": "3011418508",
+        "share": 0.904586,
+        "maxSingleShare": 0.901156
+      }
+    },
+    "p2wsh": {
+      "size": 6,
+      "revealed": 5,
+      "revealedShare": 0.833333,
+      "balance": {
+        "total": "733794808",
+        "revealed": "726518647",
+        "share": 0.990084,
+        "maxSingleShare": 0.990084
+      }
+    },
+    "p2tr": {
+      "size": 12,
+      "revealed": 12,
+      "revealedShare": 1,
+      "balance": {
+        "total": "24429084",
+        "revealed": "24429084",
+        "share": 1,
+        "maxSingleShare": 0.785334
+      }
+    },
+    "other": {
+      "size": 0,
+      "revealed": 0,
+      "revealedShare": null,
+      "balance": {
+        "total": "0",
+        "revealed": "0",
+        "share": null,
+        "maxSingleShare": null
+      }
+    }
+  },
+  "requests": {
+    "blockstream.info": 4,
+    "mempool.space": 349
+  },
+  "notes": [
+    "Candidates: output addresses of 600 transactions (24 pages of 25, chosen in seed order) from the window's blocks.",
+    "Revealed: p2pk, p2tr and bare multisig always; p2pkh, p2wpkh, p2sh and p2wsh once the address has spent at least once.",
+    "Balance: confirmed funded minus spent at the time of reading. 'other' is bare multisig.",
+    "Recently active addresses only: dormant coins (most p2pk) are out of reach of this sample; see the public estimates in the README."
+  ]
+}

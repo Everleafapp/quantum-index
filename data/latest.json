@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "description": "Newest snapshot per chain: share of sampled addresses whose public key is already on-chain, and share of their native balance. Aggregates only. See docs/METHOD.md and docs/SCHEMA.md.",
+  "license": "CC-BY-4.0",
+  "chains": [
+    {
+      "chain": "bitcoin",
+      "name": "Bitcoin",
+      "family": "bitcoin",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/bitcoin.json",
+      "window": {
+        "unit": "block",
+        "from": 979024,
+        "to": 979026,
+        "blocks": 3
+      },
+      "population": 646,
+      "sampleSize": 300,
+      "revealedShare": 0.63,
+      "ci95": [
+        0.574044,
+        0.682669
+      ],
+      "balanceSymbol": "BTC",
+      "balanceShare": 0.999669,
+      "maxSingleShare": 0.986939
+    },
+    {
+      "chain": "ethereum",
+      "name": "Ethereum",
+      "family": "evm",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/ethereum.json",
+      "window": {
+        "unit": "block",
+        "from": 26572177,
+        "to": 26572181,
+        "blocks": 5
+      },
+      "population": 2003,
+      "sampleSize": 300,
+      "revealedShare": 0.92,
+      "ci95": [
+        0.883726,
+        0.945654
+      ],
+      "balanceSymbol": "ETH",
+      "balanceShare": 0.999943,
+      "maxSingleShare": 0.362138
+    },
+    {
+      "chain": "base",
+      "name": "Base",
+      "family": "evm",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/base.json",
+      "window": {
+        "unit": "block",
+        "from": 66911000,
+        "to": 66911057,
+        "blocks": 58
+      },
+      "population": 2520,
+      "sampleSize": 300,
+      "revealedShare": 0.91,
+      "ci95": [
+        0.872222,
+        0.93741
+      ],
+      "balanceSymbol": "ETH",
+      "balanceShare": 1,
+      "maxSingleShare": 0.349312
+    },
+    {
+      "chain": "arbitrum",
+      "name": "Arbitrum One",
+      "family": "evm",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/arbitrum.json",
+      "window": {
+        "unit": "block",
+        "from": 530828139,
+        "to": 530828454,
+        "blocks": 316
+      },
+      "population": 1769,
+      "sampleSize": 300,
+      "revealedShare": 0.956667,
+      "ci95": [
+        0.927282,
+        0.974504
+      ],
+      "balanceSymbol": "ETH",
+      "balanceShare": 0.999873,
+      "maxSingleShare": 0.931622
+    },
+    {
+      "chain": "bsc",
+      "name": "BNB Chain",
+      "family": "evm",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/bsc.json",
+      "window": {
+        "unit": "block",
+        "from": 137790627,
+        "to": 137790640,
+        "blocks": 14
+      },
+      "population": 2098,
+      "sampleSize": 300,
+      "revealedShare": 0.973333,
+      "ci95": [
+        0.94827,
+        0.986427
+      ],
+      "balanceSymbol": "BNB",
+      "balanceShare": 0.999866,
+      "maxSingleShare": 0.304715
+    },
+    {
+      "chain": "avalanche",
+      "name": "Avalanche C-Chain",
+      "family": "evm",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/avalanche.json",
+      "window": {
+        "unit": "block",
+        "from": 102397696,
+        "to": 102398295,
+        "blocks": 600
+      },
+      "population": 1110,
+      "sampleSize": 300,
+      "revealedShare": 0.91,
+      "ci95": [
+        0.872222,
+        0.93741
+      ],
+      "balanceSymbol": "AVAX",
+      "balanceShare": 0.99999,
+      "maxSingleShare": 0.283852
+    },
+    {
+      "chain": "solana",
+      "name": "Solana",
+      "family": "solana",
+      "date": "2026-12-06",
+      "method": "1.0.0",
+      "file": "data/2026-12-06/solana.json",
+      "window": {
+        "unit": "slot",
+        "from": 478240099,
+        "to": 478240108,
+        "blocks": 10
+      },
+      "population": 5817,
+      "sampleSize": 400,
+      "revealedShare": 1,
+      "ci95": [
+        0.990487,
+        1
+      ],
+      "balanceSymbol": "SOL",
+      "balanceShare": 1,
+      "maxSingleShare": 0.607491
+    }
+  ]
+}

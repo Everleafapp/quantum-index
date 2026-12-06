@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "method": "1.0.0",
+  "chain": "bsc",
+  "name": "BNB Chain",
+  "family": "evm",
+  "date": "2026-12-06",
+  "collectedAt": "2026-12-06T15:57:24.641Z",
+  "window": {
+    "unit": "block",
+    "from": 137790627,
+    "to": 137790640,
+    "blocks": 14
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 137790675,
+    "to": 137790785
+  },
+  "population": 2098,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 410,
+    "excluded": {
+      "contract": 110,
+      "unread": 0
+    },
+    "seed": "bsc:137790627-137790640",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 292,
+    "share": 0.973333,
+    "ci95": [
+      0.94827,
+      0.986427
+    ]
+  },
+  "balance": {
+    "symbol": "BNB",
+    "decimals": 18,
+    "total": "1670806466186508268074",
+    "revealed": "1670581847501080478492",
+    "share": 0.999866,
+    "maxSingleShare": 0.304715
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 183,
+      "revealed": 183,
+      "revealedShare": 1,
+      "balance": {
+        "total": "659813292942494859765",
+        "revealed": "659813292942494859765",
+        "share": 1,
+        "maxSingleShare": 0.750984
+      }
+    },
+    "receivedOnly": {
+      "size": 117,
+      "revealed": 109,
+      "revealedShare": 0.931624,
+      "balance": {
+        "total": "1010993173244013408309",
+        "revealed": "1010768554558585618727",
+        "share": 0.999778,
+        "maxSingleShare": 0.503583
+      }
+    }
+  },
+  "requests": {
+    "bsc-rpc.publicnode.com": 429,
+    "rpc-bsc.48.club": 1
+  },
+  "notes": [
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}
