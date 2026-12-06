@@ -2,7 +2,8 @@
  * EVM sampler.
  *
  * Window: `windowBlocks` consecutive settled blocks. Candidates: every sender and recipient of an ordinary
- * transaction in the window (system and deposit transaction types are skipped). Each drawn address is read once:
+ * transaction in the window (system and deposit transaction types are skipped), plus every recipient of a token
+ * Transfer event in the window (ERC-20 and ERC-721 share the event signature). Each drawn address is read once:
  * code, nonce and native balance at the latest block. Contracts are excluded (they have no key of their own).
  *
  * Revealed: the account has sent at least one transaction on this chain (nonce > 0), or carries an EIP-7702
@@ -28,6 +29,13 @@ export interface EvmBlock {
   transactions: EvmTx[];
 }
 
+/** keccak256("Transfer(address,address,uint256)"). */
+export const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+export interface EvmLog {
+  topics: string[];
+}
+
 export const isDelegated = (code: string): boolean => code.toLowerCase().startsWith(DELEGATION_PREFIX);
 export const hasPlainCode = (code: string): boolean => !["0x", "0x0", ""].includes(code) && !isDelegated(code);
 
@@ -37,7 +45,7 @@ export function isOrdinaryTx(tx: EvmTx): boolean {
 }
 
 /** Candidate addresses and their role in the window: sent at least once, or only received. */
-export function evmCandidates(blocks: readonly EvmBlock[]): Map<string, (typeof EVM_GROUPS)[number]> {
+export function evmCandidates(blocks: readonly EvmBlock[], logs: readonly EvmLog[] = []): Map<string, (typeof EVM_GROUPS)[number]> {
   const roles = new Map<string, (typeof EVM_GROUPS)[number]>();
   for (const b of blocks) {
     for (const tx of b.transactions) {
@@ -48,6 +56,13 @@ export function evmCandidates(blocks: readonly EvmBlock[]): Map<string, (typeof 
         if (!roles.has(to)) roles.set(to, "receivedOnly");
       }
     }
+  }
+  for (const l of logs) {
+    if (l.topics.length !== 3 && l.topics.length !== 4) continue;
+    if (l.topics[0].toLowerCase() !== TRANSFER_TOPIC) continue;
+    const to = "0x" + l.topics[2].slice(-40).toLowerCase();
+    if (/^0x0{40}$/.test(to)) continue; // burns
+    if (!roles.has(to)) roles.set(to, "receivedOnly");
   }
   return roles;
 }
@@ -76,7 +91,14 @@ export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock
     if (!b) throw new Error(`${c.name}: block ${n} not served`);
     blocks.push(b);
   }
-  const roles = evmCandidates(blocks);
+  let logs: EvmLog[] = [];
+  let logsRead = true;
+  try {
+    logs = await client.call<EvmLog[]>(c.endpoints, "eth_getLogs", [{ fromBlock: hex(from), toBlock: hex(to), topics: [TRANSFER_TOPIC] }]);
+  } catch {
+    logsRead = false;
+  }
+  const roles = evmCandidates(blocks, logs);
   const seed = windowSeed(c.id, from, to);
   const ordered = orderBySeed(seed, roles.keys());
   log(`${c.id}: ${roles.size} candidates`);
@@ -119,7 +141,9 @@ export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock
     excluded,
     seed,
     notes: [
-      "Candidates: senders and recipients of ordinary transactions in the window; contracts excluded.",
+      logsRead
+        ? "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded."
+        : "Candidates: senders and recipients of ordinary transactions in the window; contracts excluded. Token Transfer events could not be read this time.",
       "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
       "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
       "Native coin only; token balances are not counted.",

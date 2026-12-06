@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classifyEvm, evmCandidates, hasPlainCode, isDelegated, isOrdinaryTx, sampleEvm, type EvmBlock } from "../src/evm.ts";
+import { classifyEvm, evmCandidates, hasPlainCode, isDelegated, isOrdinaryTx, sampleEvm, type EvmBlock, type EvmLog } from "../src/evm.ts";
 import { Client } from "../src/rpc.ts";
 import { toSnapshot } from "../src/snapshot.ts";
 import type { EvmChainConfig } from "../src/chains.ts";
@@ -9,6 +9,7 @@ import { mockFetch, rpcHandler, noSleep, type Seen } from "./helpers.ts";
 
 const fx = JSON.parse(readFileSync(new URL("./fixtures/evm-blocks.json", import.meta.url), "utf8")) as {
   blocks: EvmBlock[];
+  logs: EvmLog[];
   state: Record<string, { code: string; nonce: string; balance: string }>;
 };
 
@@ -30,6 +31,14 @@ test("candidates: senders win over recipients, system transactions skipped", () 
   assert.equal(roles.has("0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001"), false);
 });
 
+test("candidates: token Transfer recipients join as receivedOnly; approvals, burns and malformed logs do not", () => {
+  const roles = evmCandidates(fx.blocks, fx.logs);
+  assert.equal(roles.size, 8);
+  assert.equal(roles.get("0x8888888888888888888888888888888888888888"), "receivedOnly");
+  assert.equal(roles.has("0x9999999999999999999999999999999999999999"), false);
+  assert.equal(roles.has("0x" + "0".repeat(40)), false);
+});
+
 test("classify", () => {
   assert.equal(classifyEvm("g", "0x6080", "0x1", "0x0"), "contract");
   assert.deepEqual(classifyEvm("g", "0x", "0x0", "0x10"), { group: "g", revealed: false, balance: 16n });
@@ -42,7 +51,7 @@ const chain: EvmChainConfig = {
   sampleSize: 50, windowBlocks: 2, confirmations: 3, minIntervalMs: 0, endpoints: ["https://rpc.example"],
 };
 
-function mock(seen: Seen[] = []) {
+function mock(seen: Seen[] = [], withLogs = false) {
   return mockFetch(
     rpcHandler({
       eth_chainId: () => "0x63",
@@ -51,6 +60,7 @@ function mock(seen: Seen[] = []) {
       eth_getCode: (p) => fx.state[p[0]].code,
       eth_getTransactionCount: (p) => fx.state[p[0]].nonce,
       eth_getBalance: (p) => fx.state[p[0]].balance,
+      eth_getLogs: () => (withLogs ? fx.logs : (() => { throw new Error("logs refused"); })()),
     }),
     seen,
   );
@@ -62,6 +72,7 @@ test("sampleEvm end to end on the fixture", async () => {
   const r = await sampleEvm(chain, client);
   assert.deepEqual(r.window, { unit: "block", from: 0x64, to: 0x65, blocks: 2 });
   assert.equal(r.population, 7);
+  assert.match(r.notes[0], /could not be read/);
   assert.equal(r.checked, 7);
   assert.deepEqual(r.excluded, { contract: 1, unread: 0 });
   assert.equal(r.observations.length, 6);
@@ -77,7 +88,17 @@ test("sampleEvm end to end on the fixture", async () => {
   assert.equal(s.date, "2026-12-06");
   // Only read methods went out.
   const methods = new Set(seen.flatMap((x) => (Array.isArray(x.body) ? x.body : [x.body]).map((b: any) => b.method)));
-  assert.deepEqual([...methods].sort(), ["eth_blockNumber", "eth_chainId", "eth_getBalance", "eth_getBlockByNumber", "eth_getCode", "eth_getTransactionCount"]);
+  assert.deepEqual([...methods].sort(), ["eth_blockNumber", "eth_chainId", "eth_getBalance", "eth_getBlockByNumber", "eth_getCode", "eth_getLogs", "eth_getTransactionCount"]);
+});
+
+test("sampleEvm with token transfers in the window", async () => {
+  const client = new Client({ fetch: mock([], true), sleep: noSleep });
+  const r = await sampleEvm(chain, client);
+  assert.equal(r.population, 8);
+  assert.match(r.notes[0], /token Transfer events in the window/);
+  const s = toSnapshot(chain, r, {}, new Date());
+  assert.equal(s.breakdown.receivedOnly.size, 3);
+  assert.equal(s.breakdown.receivedOnly.revealed, 1);
 });
 
 test("sampleEvm stops at the target size", async () => {
