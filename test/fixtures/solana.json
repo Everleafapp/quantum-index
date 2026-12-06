@@ -1,0 +1,4 @@
+{
+  "_note": "Synthetic Solana answers. Addresses are generated in the test (fresh keypairs and off-curve strings), not real accounts.",
+  "slots": [1000, 1001, 1003, 1004]
+}

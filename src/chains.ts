@@ -69,7 +69,7 @@ export const CHAINS: readonly ChainConfig[] = [
   },
   {
     id: "solana", name: "Solana", family: "solana", symbol: "SOL", decimals: 9,
-    sampleSize: 400, windowBlocks: 2, confirmations: 0, minIntervalMs: 400,
+    sampleSize: 400, windowBlocks: 10, confirmations: 0, minIntervalMs: 400,
     endpoints: ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"],
   },
 ];
