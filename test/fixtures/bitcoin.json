@@ -1,0 +1,37 @@
+{
+  "_note": "Synthetic Esplora answers. Addresses are made-up placeholders, not real outputs; the sampler only needs the shapes.",
+  "blocks": [
+    { "id": "b102", "height": 102, "tx_count": 30 },
+    { "id": "b101", "height": 101, "tx_count": 2 },
+    { "id": "b100", "height": 100, "tx_count": 1 }
+  ],
+  "txs": {
+    "b101": [
+      { "vout": [
+        { "scriptpubkey": "76a91400", "scriptpubkey_type": "p2pkh", "scriptpubkey_address": "addr-pkh-spent", "value": 1000 },
+        { "scriptpubkey": "0014aa", "scriptpubkey_type": "v0_p2wpkh", "scriptpubkey_address": "addr-wpkh-fresh", "value": 5000 },
+        { "scriptpubkey": "6a0401020304", "scriptpubkey_type": "op_return", "value": 0 }
+      ] },
+      { "vout": [
+        { "scriptpubkey": "5120bb", "scriptpubkey_type": "v1_p2tr", "scriptpubkey_address": "addr-tr", "value": 700 },
+        { "scriptpubkey": "4104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac", "scriptpubkey_type": "p2pk", "value": 5000000000 },
+        { "scriptpubkey": "a914cc", "scriptpubkey_type": "p2sh", "scriptpubkey_address": "addr-sh-spent", "value": 10 },
+        { "scriptpubkey": "0014aa", "scriptpubkey_type": "v0_p2wpkh", "scriptpubkey_address": "addr-wpkh-fresh", "value": 5000 }
+      ] }
+    ],
+    "b102": [
+      { "vout": [
+        { "scriptpubkey": "0020dd", "scriptpubkey_type": "v0_p2wsh", "scriptpubkey_address": "addr-wsh-fresh", "value": 4000 },
+        { "scriptpubkey": "51024e73", "scriptpubkey_type": "anchor", "value": 240 }
+      ] }
+    ]
+  },
+  "addresses": {
+    "addr-pkh-spent": { "funded_txo_count": 3, "funded_txo_sum": 9000, "spent_txo_count": 2, "spent_txo_sum": 6000 },
+    "addr-wpkh-fresh": { "funded_txo_count": 2, "funded_txo_sum": 10000, "spent_txo_count": 0, "spent_txo_sum": 0 },
+    "addr-tr": { "funded_txo_count": 1, "funded_txo_sum": 700, "spent_txo_count": 0, "spent_txo_sum": 0 },
+    "script:3318537dfb3135df9f3d950dbdf8a7ae68dd7c7dfef61ed17963ff80f3850474": { "funded_txo_count": 1, "funded_txo_sum": 5000000000, "spent_txo_count": 0, "spent_txo_sum": 0 },
+    "addr-sh-spent": { "funded_txo_count": 2, "funded_txo_sum": 20, "spent_txo_count": 2, "spent_txo_sum": 20 },
+    "addr-wsh-fresh": { "funded_txo_count": 1, "funded_txo_sum": 4000, "spent_txo_count": 0, "spent_txo_sum": 0 }
+  }
+}
