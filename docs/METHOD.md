@@ -1,0 +1,111 @@
+# Method (version 1.0.0)
+
+This index estimates, per chain, how much of what is **actively used today** already sits behind a public key that
+anyone can read on-chain. It is a small, repeatable sample, not a census. Read the [biases](#biases-read-this-first)
+before quoting a number.
+
+## What "revealed" means
+
+A wallet is protected by an elliptic-curve key pair. A large enough quantum computer could, in principle, compute the
+private key from the public key. No such machine exists today and nothing in this index is being attacked; the
+question is only how much value would be reachable once one exists, because a public key that is on a public chain
+stays there ("harvest now, decrypt later").
+
+| Chain family | The key is revealed when | Source of truth |
+|---|---|---|
+| EVM | the account has sent a transaction on this chain (nonce > 0), or carries an EIP-7702 delegation | `eth_getTransactionCount`, `eth_getCode` |
+| Bitcoin p2pk, p2tr, bare multisig | always: the key is in the output script | Esplora `scriptpubkey_type` |
+| Bitcoin p2pkh, p2wpkh, p2sh, p2wsh | the address has spent at least once (the spend shows the key or script) | Esplora `chain_stats.spent_txo_count` |
+| Solana wallets | always: the address is the ed25519 public key | `getMultipleAccounts` owner + an on-curve check |
+
+These are the same rules as the exposure scanner in
+[quantum-kit](https://github.com/Everleafapp/quantum-kit) (`src/exposure`).
+
+## Sampling, step by step
+
+1. **Window.** The newest settled blocks of the chain, a fixed number per chain (`src/chains.ts`): Bitcoin 3 blocks
+   (2 confirmations), Ethereum 5, Base 3, BNB Chain 5, Avalanche 20, Arbitrum 40, Solana the last 10 produced
+   finalized slots. The window is a few seconds (fast chains) to about half an hour (Bitcoin) of activity.
+2. **Candidates.** Addresses that took part in the window:
+   - EVM: senders and recipients of ordinary transactions (types 0x0 to 0x4; chain system and deposit transactions are
+     skipped), plus recipients of token `Transfer` events (ERC-20 and ERC-721). Burns to the zero address are skipped.
+   - Bitcoin: output addresses of the transactions on 8 pages of 25 transactions per block. Raw p2pk outputs have no
+     address and are keyed by their Esplora script hash. OP_RETURN, anchor and unknown outputs are skipped.
+   - Solana: writable accounts of every non-vote transaction.
+3. **Order.** Candidates are sorted by `sha256(seed + ":" + address)`, where the seed is `<chain>:<first>-<last>` of
+   the window. Bitcoin pages are chosen the same way per block (`<seed>:<height>`). No random numbers are used, so the
+   same window always gives the same order.
+4. **Draw.** Candidates are read in that order until the target is reached: 300 per chain, 400 on Solana.
+   Candidates without a key of their own are skipped and counted in `sample.excluded`:
+   - EVM: contracts (any code that is not an EIP-7702 delegation).
+   - Solana: program-derived addresses (off the ed25519 curve, so no key exists), accounts owned by a program other
+     than the System Program (only that program can move their lamports), programs, and closed accounts.
+   - Any chain: an address no endpoint answered for (`unread`).
+5. **Read.** For each drawn address, once: EVM `eth_getCode`, `eth_getTransactionCount`, `eth_getBalance` at
+   `latest` (one JSON-RPC batch); Bitcoin `GET /address/:a` (or `/scripthash/:h`); Solana `getMultipleAccounts` in
+   batches of 100 without account data. The chain height before and after the reads is recorded as `stateRead`.
+6. **Aggregate.** Per chain: sample size, number and share of addresses with a revealed key, a Wilson 95% interval
+   for that share, the sample's total native balance, the part behind revealed keys and its share, and the largest
+   single address's share of the total. The same per group: role in the window (EVM `sentInWindow` /
+   `receivedOnly`, Solana `signedInWindow` / `notSignedInWindow`) or the Bitcoin address type.
+7. **Publish.** Only those aggregates are written (`data/<date>/<chain>.json`, `data/latest.json`,
+   `data/snapshots.csv`). The per-address observations stay in memory and are discarded; no address is written,
+   ranked or labelled anywhere.
+
+Requests are spaced per host (120 ms on EVM endpoints, 400 ms on Bitcoin and Solana), retried at most twice after an
+HTTP 429, and counted in each file's `requests` field. Only read methods are called; the client refuses any method
+that sends or signs.
+
+## Biases (read this first)
+
+- **Activity bias.** Only addresses active in a window of seconds to minutes are sampled. That over-represents what
+  moves often: exchanges, payment processors, bots, market makers and hot wallets, which reuse addresses and are far
+  more likely to have revealed keys. It misses dormant coins entirely. For Bitcoin, the largest pools of exposed coins
+  are dormant (early p2pk outputs, lost coins), so this sample says **nothing** about the share of the whole supply;
+  use the [public estimates](../README.md#public-estimates-for-bitcoin) for that.
+- **Senders are revealed by definition.** An EVM address that sent in the window has a nonce above zero. The
+  `receivedOnly` group is the informative one; the headline mixes both, in the proportion the window happened to have.
+- **Structural 100% on Solana.** Every Solana wallet address is a public key, so the Solana row is 100% by design, not
+  by measurement. It is listed so the table is complete. Most SOL touched in a window sits in program-owned accounts
+  and PDAs, which are excluded, not counted as safe.
+- **EVM figures are a lower bound.** One key signs on every EVM chain, but only the sampled chain's nonce is read. An
+  address that only ever sent on another chain is counted as not revealed.
+- **Contracts are excluded, not judged.** Smart-contract wallets, multisigs and protocol contracts hold a large share
+  of EVM value; whether they are exposed depends on who controls them, which this index does not try to resolve.
+- **The balance share is fragile.** With a few hundred addresses, one exchange wallet can hold most of the sample's
+  balance. `maxSingleShare` shows how much a single address weighs; when it is high, the balance share mostly tells you
+  about that one address. No interval is given for the balance share for that reason.
+- **Clustered draws.** Candidates come from a handful of consecutive blocks, and on Bitcoin from pages of 25
+  consecutive transactions. The Wilson interval assumes independent draws, so the true uncertainty is wider than the
+  interval shown.
+- **Native coin only.** Tokens (stablecoins, wrapped assets) are not counted, and nothing is converted to a common
+  currency. Balance shares are not comparable across chains as amounts of value.
+- **Read slightly after the window.** Balances and spend history are read at the newest block when the sampler
+  reaches the address, seconds to minutes after the window (`stateRead`). A Bitcoin address that spent for the first
+  time in between counts as revealed.
+- **Bitcoin specifics.** Only outputs (receiving addresses) are candidates. Wrapped SegWit (p2sh-p2wpkh) counts as
+  p2sh. Balances are confirmed funded minus spent, without the mempool. Pages are drawn uniformly within a block, but
+  transactions in a block are not in random order.
+- **Public endpoints.** Data is what public RPC and Esplora endpoints served, not checked against an own node.
+- **One snapshot is one moment.** Time of day, market activity and single large actors all move these numbers.
+
+## Reproducing a snapshot
+
+Every file records its window (`window.from`, `window.to`), its seed and the method version. Re-running the same
+window draws the same candidates in the same order. Balances and spend history are read at the newest block, so they
+can differ unless you point the sampler at an archive node and pin the state to `stateRead`; the method does not do
+that by default because public endpoints rarely serve old state.
+
+```sh
+npm ci
+npm test
+npm run snapshot                       # all chains, today
+node src/cli.ts snapshot --chains bitcoin,ethereum
+npm run build:data                     # rebuild latest.json, the CSV and the README tables from data/
+```
+
+## Versioning
+
+`method` in every file is this document's version. Any change to the window sizes, sample sizes, candidate rules or
+the definition of "revealed" bumps it and is listed in [CHANGELOG.md](../CHANGELOG.md). Files from different method
+versions are kept side by side and should not be compared without reading both versions.
