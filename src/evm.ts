@@ -1,7 +1,9 @@
 /**
  * EVM sampler.
  *
- * Window: `windowBlocks` consecutive settled blocks. Candidates: every sender and recipient of an ordinary
+ * Window: consecutive settled blocks ending `confirmations` behind the tip, at least `windowBlocks` of them, grown
+ * backwards until the transactions in it name CANDIDATE_FACTOR x sampleSize distinct addresses (or `maxWindowBlocks`
+ * is reached), so quiet chains and busy chains get comparable candidate pools. Candidates: every sender and recipient of an ordinary
  * transaction in the window (system and deposit transaction types are skipped), plus every recipient of a token
  * Transfer event in the window (ERC-20 and ERC-721 share the event signature). Each drawn address is read once:
  * code, nonce and native balance at the latest block. Contracts are excluded (they have no key of their own).
@@ -12,7 +14,7 @@
  */
 import { Client, mapLimit } from "./rpc.ts";
 import { orderBySeed, windowSeed } from "./sample.ts";
-import type { EvmChainConfig } from "./chains.ts";
+import { CANDIDATE_FACTOR, type EvmChainConfig } from "./chains.ts";
 import type { Observation } from "./stats.ts";
 import type { SamplerResult } from "./snapshot.ts";
 
@@ -82,21 +84,29 @@ export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock
   if (chainId !== c.chainId) throw new Error(`${c.name}: endpoint reports chain ${chainId}, expected ${c.chainId}`);
   const tip = Number(BigInt(await client.call<string>(c.endpoints, "eth_blockNumber", [])));
   const to = o.endBlock ?? tip - c.confirmations;
-  const from = to - c.windowBlocks + 1;
-  log(`${c.id}: window ${from}..${to}`);
+  const want = CANDIDATE_FACTOR * c.sampleSize;
 
   const blocks: EvmBlock[] = [];
-  for (let n = from; n <= to; n++) {
-    const b = await client.call<EvmBlock | null>(c.endpoints, "eth_getBlockByNumber", [hex(n), true]);
-    if (!b) throw new Error(`${c.name}: block ${n} not served`);
-    blocks.push(b);
+  let from = to + 1;
+  while (blocks.length < c.maxWindowBlocks && (blocks.length < c.windowBlocks || evmCandidates(blocks).size < want)) {
+    from--;
+    const b = await client.call<EvmBlock | null>(c.endpoints, "eth_getBlockByNumber", [hex(from), true]);
+    if (!b) throw new Error(`${c.name}: block ${from} not served`);
+    blocks.unshift(b);
   }
+  log(`${c.id}: window ${from}..${to} (${blocks.length} blocks)`);
+
+  // Token transfers over the same window, in ranges of 50 blocks; all or nothing.
   let logs: EvmLog[] = [];
   let logsRead = true;
   try {
-    logs = await client.call<EvmLog[]>(c.endpoints, "eth_getLogs", [{ fromBlock: hex(from), toBlock: hex(to), topics: [TRANSFER_TOPIC] }]);
+    for (let a = from; a <= to; a += 50) {
+      const b = Math.min(to, a + 49);
+      logs.push(...(await client.call<EvmLog[]>(c.endpoints, "eth_getLogs", [{ fromBlock: hex(a), toBlock: hex(b), topics: [TRANSFER_TOPIC] }])));
+    }
   } catch {
     logsRead = false;
+    logs = [];
   }
   const roles = evmCandidates(blocks, logs);
   const seed = windowSeed(c.id, from, to);

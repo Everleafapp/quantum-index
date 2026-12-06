@@ -48,7 +48,7 @@ test("classify", () => {
 
 const chain: EvmChainConfig = {
   id: "testnet", name: "Test", family: "evm", chainId: 99, symbol: "ETH", decimals: 18,
-  sampleSize: 50, windowBlocks: 2, confirmations: 3, minIntervalMs: 0, endpoints: ["https://rpc.example"],
+  sampleSize: 50, windowBlocks: 2, maxWindowBlocks: 2, confirmations: 3, minIntervalMs: 0, endpoints: ["https://rpc.example"],
 };
 
 function mock(seen: Seen[] = [], withLogs = false) {
@@ -105,6 +105,15 @@ test("sampleEvm stops at the target size", async () => {
   const client = new Client({ fetch: mock(), sleep: noSleep });
   const r = await sampleEvm({ ...chain, sampleSize: 3 }, client);
   assert.equal(r.observations.length, 3);
+});
+
+test("the window grows backwards until it holds enough candidates", async () => {
+  // 1 address to draw needs 4 candidates: block 0x65 alone names 5.
+  const one = await sampleEvm({ ...chain, sampleSize: 1, windowBlocks: 1, maxWindowBlocks: 5 }, new Client({ fetch: mock(), sleep: noSleep }));
+  assert.deepEqual(one.window, { unit: "block", from: 0x65, to: 0x65, blocks: 1 });
+  // 2 addresses need 8: both blocks are read, then the cap stops it.
+  const two = await sampleEvm({ ...chain, sampleSize: 2, windowBlocks: 1, maxWindowBlocks: 2 }, new Client({ fetch: mock(), sleep: noSleep }));
+  assert.deepEqual(two.window, { unit: "block", from: 0x64, to: 0x65, blocks: 2 });
 });
 
 test("sampleEvm refuses an endpoint on the wrong chain", async () => {

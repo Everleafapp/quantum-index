@@ -23,9 +23,12 @@ These are the same rules as the exposure scanner in
 
 ## Sampling, step by step
 
-1. **Window.** The newest settled blocks of the chain, a fixed number per chain (`src/chains.ts`): Bitcoin 3 blocks
-   (2 confirmations), Ethereum 5, Base 3, BNB Chain 5, Avalanche 20, Arbitrum 40, Solana the last 10 produced
-   finalized slots. The window is a few seconds (fast chains) to about half an hour (Bitcoin) of activity.
+1. **Window.** The newest settled blocks of the chain (`src/chains.ts`). Bitcoin: 3 blocks, 2 confirmations behind
+   the tip. Solana: the last 10 produced finalized slots. EVM chains: a minimum number of blocks (Ethereum 5, Base 3,
+   BNB Chain 5, Avalanche 20, Arbitrum 40), grown backwards one block at a time until the transactions in it name
+   4 x the sample size in distinct addresses, or a cap is reached (60, 150, 80, 600, 400 blocks). Quiet and busy
+   chains thus get comparable candidate pools; the window is seconds to minutes of activity (Bitcoin about half an
+   hour). Token `Transfer` events are then read over the same window in ranges of 50 blocks, all or nothing.
 2. **Candidates.** Addresses that took part in the window:
    - EVM: senders and recipients of ordinary transactions (types 0x0 to 0x4; chain system and deposit transactions are
      skipped), plus recipients of token `Transfer` events (ERC-20 and ERC-721). Burns to the zero address are skipped.

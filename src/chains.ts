@@ -13,7 +13,7 @@ interface Base {
   decimals: number;
   /** Addresses to draw. */
   sampleSize: number;
-  /** Consecutive blocks (Solana: produced slots) in the window. */
+  /** Consecutive blocks (Solana: produced slots) in the window; on EVM chains the minimum. */
   windowBlocks: number;
   /** How far behind the tip the window ends, so it sits on settled blocks. */
   confirmations: number;
@@ -25,7 +25,15 @@ interface Base {
 export interface EvmChainConfig extends Base {
   family: "evm";
   chainId: number;
+  /**
+   * The window grows backwards from its newest block, one block at a time past `windowBlocks`, until the transactions
+   * in it name CANDIDATE_FACTOR x sampleSize distinct addresses or it reaches this many blocks.
+   */
+  maxWindowBlocks: number;
 }
+
+/** EVM windows grow until they hold this many candidates per address to draw. */
+export const CANDIDATE_FACTOR = 4;
 export interface BitcoinConfig extends Base {
   family: "bitcoin";
   /** Pages of 25 transactions drawn per block. */
@@ -44,27 +52,27 @@ export const CHAINS: readonly ChainConfig[] = [
   },
   {
     id: "ethereum", name: "Ethereum", family: "evm", chainId: 1, symbol: "ETH", decimals: 18,
-    sampleSize: 300, windowBlocks: 5, confirmations: 12, minIntervalMs: 120,
+    sampleSize: 300, windowBlocks: 5, confirmations: 12, minIntervalMs: 120, maxWindowBlocks: 60,
     endpoints: ["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org", "https://mainnet.rpc.sentio.xyz"],
   },
   {
     id: "base", name: "Base", family: "evm", chainId: 8453, symbol: "ETH", decimals: 18,
-    sampleSize: 300, windowBlocks: 3, confirmations: 30, minIntervalMs: 120,
+    sampleSize: 300, windowBlocks: 3, confirmations: 30, minIntervalMs: 120, maxWindowBlocks: 150,
     endpoints: ["https://base.drpc.org", "https://base-rpc.publicnode.com", "https://base.rpc.sentio.xyz"],
   },
   {
     id: "arbitrum", name: "Arbitrum One", family: "evm", chainId: 42161, symbol: "ETH", decimals: 18,
-    sampleSize: 300, windowBlocks: 40, confirmations: 120, minIntervalMs: 120,
+    sampleSize: 300, windowBlocks: 40, confirmations: 120, minIntervalMs: 120, maxWindowBlocks: 400,
     endpoints: ["https://arb1.arbitrum.io/rpc", "https://arbitrum.drpc.org", "https://arbitrum-one.rpc.sentio.xyz"],
   },
   {
     id: "bsc", name: "BNB Chain", family: "evm", chainId: 56, symbol: "BNB", decimals: 18,
-    sampleSize: 300, windowBlocks: 5, confirmations: 30, minIntervalMs: 120,
+    sampleSize: 300, windowBlocks: 5, confirmations: 30, minIntervalMs: 120, maxWindowBlocks: 80,
     endpoints: ["https://bsc-rpc.publicnode.com", "https://rpc-bsc.48.club", "https://bsc.rpc.sentio.xyz"],
   },
   {
     id: "avalanche", name: "Avalanche C-Chain", family: "evm", chainId: 43114, symbol: "AVAX", decimals: 18,
-    sampleSize: 300, windowBlocks: 20, confirmations: 30, minIntervalMs: 120,
+    sampleSize: 300, windowBlocks: 20, confirmations: 30, minIntervalMs: 120, maxWindowBlocks: 600,
     endpoints: ["https://api.avax.network/ext/bc/C/rpc", "https://avalanche-c-chain-rpc.publicnode.com", "https://avalanche.drpc.org"],
   },
   {
