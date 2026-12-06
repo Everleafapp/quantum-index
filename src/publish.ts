@@ -131,9 +131,23 @@ export function buildCsv(all: readonly ChainSnapshot[]): string {
   return lines.join("\n") + "\n";
 }
 
+/** A share as a percentage; never rounds a share that is not exactly 0 or 1 to "0.0%" or "100.0%". */
 export function pct(x: number | null | undefined, digits = 1): string {
   if (x === null || x === undefined) return "n/a";
-  return `${(x * 100).toFixed(digits)}%`;
+  const s = (x * 100).toFixed(digits);
+  const step = 10 ** -digits;
+  if (x < 1 && Number(s) >= 100) return `>${(100 - step).toFixed(digits)}%`;
+  if (x > 0 && Number(s) <= 0) return `<${step.toFixed(digits)}%`;
+  return `${s}%`;
+}
+
+/** The group of addresses that did not send in the window (the informative one where senders are revealed by definition). */
+const QUIET_GROUP: Record<string, string> = { evm: "receivedOnly", solana: "notSignedInWindow" };
+
+function quietCell(s: ChainSnapshot): string {
+  const g = s.breakdown[QUIET_GROUP[s.family] ?? ""];
+  if (!g) return "all received (outputs only)";
+  return g.size ? `${pct(g.revealedShare)} of ${g.size}` : "none sampled";
 }
 
 function windowText(w: ChainSnapshot["window"]): string {
@@ -143,11 +157,11 @@ function windowText(w: ChainSnapshot["window"]): string {
 export function readmeTables(all: readonly ChainSnapshot[]): { main: string; bitcoin: string } {
   const latest = latestOf(all);
   const main = [
-    "| Chain | Date | Window | Sample | Addresses with a revealed key (95% CI) | Native balance behind revealed keys | Largest single address |",
-    "|---|---|---|---:|---:|---:|---:|",
+    "| Chain | Date | Window | Sample | Addresses with a revealed key (95% CI) | Of those that did not send in the window | Native balance behind revealed keys | Largest single address |",
+    "|---|---|---|---:|---:|---:|---:|---:|",
     ...latest.map((s) => {
       const ci = s.revealed.ci95 ? ` (${pct(s.revealed.ci95[0])}–${pct(s.revealed.ci95[1])})` : "";
-      return `| [${s.name}](data/${s.date}/${s.chain}.json) | ${s.date} | ${windowText(s.window)} | ${s.sample.size} | ${pct(s.revealed.share)}${ci} | ${pct(s.balance.share)} of ${s.balance.symbol} | ${pct(s.balance.maxSingleShare)} |`;
+      return `| [${s.name}](data/${s.date}/${s.chain}.json) | ${s.date} | ${windowText(s.window)} | ${s.sample.size} | ${pct(s.revealed.share)}${ci} | ${quietCell(s)} | ${pct(s.balance.share)} of ${s.balance.symbol} | ${pct(s.balance.maxSingleShare)} |`;
     }),
   ].join("\n");
 

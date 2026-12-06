@@ -61,7 +61,8 @@ test("write, load and rebuild", () => {
   assert.match(csv[3], /^2026-12-06,bitcoin,/);
 
   const readme = readFileSync(join(root, "README.md"), "utf8");
-  assert.match(readme, /\| \[Bitcoin\]\(data\/2026-12-06\/bitcoin\.json\) \| 2026-12-06 \| blocks 10–12 \| 3 \| 66\.7%/);
+  assert.match(readme, /\| \[Bitcoin\]\(data\/2026-12-06\/bitcoin\.json\) \| 2026-12-06 \| blocks 10–12 \| 3 \| 66\.7% \(\d+\.\d%–\d+\.\d%\) \| all received \(outputs only\) \| 70\.0% of BTC \| 60\.0% \|/);
+  assert.match(readme, /\| \[Ethereum\]\(data\/2026-12-01\/ethereum\.json\) .* \| 0\.0% of 1 \| 0\.0% of ETH \|/);
   assert.match(readme, /\| p2tr \| 1 \| 1 \(100\.0%\) \| 60\.0% \| 100\.0% \|/);
   assert.match(readme, /middle/);
   assert.doesNotMatch(readme, /old/);
@@ -91,6 +92,10 @@ test("a file whose name does not match its content is refused", () => {
 test("helpers", () => {
   assert.equal(pct(0.12345), "12.3%");
   assert.equal(pct(null), "n/a");
+  assert.equal(pct(0.999669), ">99.9%");
+  assert.equal(pct(0.0001), "<0.1%");
+  assert.equal(pct(1), "100.0%");
+  assert.equal(pct(0), "0.0%");
   assert.throws(() => replaceBlock("x", "a", "b"), /markers/);
   assert.match(readmeTables([]).bitcoin, /No Bitcoin snapshot/);
 });
