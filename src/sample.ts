@@ -1,0 +1,42 @@
+/**
+ * Deterministic sampling. Candidates are ordered by sha256(seed + ":" + key) and taken from the front, so anyone with
+ * the same block window (the seed) draws the same addresses in the same order, without a random number generator.
+ */
+import { createHash } from "node:crypto";
+
+export function sampleKey(seed: string, key: string): string {
+  return createHash("sha256").update(`${seed}:${key}`).digest("hex");
+}
+
+/** Distinct keys in hash order. */
+export function orderBySeed(seed: string, keys: Iterable<string>): string[] {
+  const unique = [...new Set(keys)];
+  const tagged = unique.map((k) => [sampleKey(seed, k), k] as const);
+  tagged.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return tagged.map((t) => t[1]);
+}
+
+/** The seed string for a chain and a window: "ethereum:21000000-21000004". */
+export function windowSeed(chain: string, from: number | bigint, to: number | bigint): string {
+  return `${chain}:${from}-${to}`;
+}
+
+/**
+ * Walk candidates in seed order, keep the ones `accept` turns into a value, and stop once `size` are kept or the
+ * candidates run out. Returns the kept values and how many candidates were looked at.
+ */
+export async function drawSample<T>(
+  ordered: readonly string[],
+  size: number,
+  accept: (key: string) => Promise<T | null>,
+): Promise<{ kept: T[]; checked: number }> {
+  const kept: T[] = [];
+  let checked = 0;
+  for (const key of ordered) {
+    if (kept.length >= size) break;
+    checked++;
+    const v = await accept(key);
+    if (v !== null) kept.push(v);
+  }
+  return { kept, checked };
+}
