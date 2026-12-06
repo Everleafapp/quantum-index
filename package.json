@@ -3,7 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "description": "Open research data: what share of on-chain value sits behind already-revealed public keys, per chain. Aggregate statistics from small, reproducible samples.",
-  "keywords": ["post-quantum", "quantum", "exposure", "public-key", "bitcoin", "ethereum", "solana", "dataset", "everleaf"],
+  "keywords": [
+    "post-quantum",
+    "quantum",
+    "exposure",
+    "public-key",
+    "bitcoin",
+    "ethereum",
+    "solana",
+    "dataset",
+    "everleaf"
+  ],
   "homepage": "https://github.com/Everleafapp/quantum-index#readme",
   "repository": {
     "type": "git",
@@ -16,6 +26,8 @@
   "author": "Leaf <leaf@everleaf-app.xyz>",
   "type": "module",
   "scripts": {
+    "snapshot": "node src/cli.ts snapshot",
+    "build:data": "node src/cli.ts build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.json && node --test \"test/*.test.ts\""
   },
