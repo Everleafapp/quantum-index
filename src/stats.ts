@@ -8,6 +8,11 @@ export interface Observation {
   group: string;
   /** True when the public key controlling this address is already visible on-chain. */
   revealed: boolean;
+  /**
+   * Only for revealed addresses, and only when a sampler actually read a post-quantum backup registry for this
+   * address: true if a backup key is registered, false if the registry has none. Undefined means not checked.
+   */
+  pqBackup?: boolean;
   /** Native balance in base units (satoshis, wei, lamports). */
   balance: bigint;
 }
@@ -23,9 +28,21 @@ export interface BalanceStats {
   maxSingleShare: number | null;
 }
 
+/**
+ * The third verdict, "revealed, post-quantum backup key registered". `checked` counts revealed addresses whose backup
+ * registry was read; `count` those with a backup; `share` is count / checked, null when nothing was checked.
+ */
+export interface BackupStats {
+  checked: number;
+  count: number;
+  share: number | null;
+}
+
 export interface GroupStats {
   size: number;
   revealed: number;
+  /** Revealed addresses split by whether a post-quantum backup key is registered (see BackupStats). */
+  revealedWithBackup: BackupStats;
   /** revealed / size, or null for an empty group. */
   revealedShare: number | null;
   balance: BalanceStats;
@@ -65,7 +82,14 @@ function group(obs: readonly Observation[]): GroupStats {
   let revealedSum = 0n;
   let max = 0n;
   let revealed = 0;
+  let checked = 0;
+  let withBackup = 0;
   for (const o of obs) {
+    if (o.pqBackup !== undefined && !o.revealed) throw new Error("a backup verdict on an address that is not revealed");
+    if (o.pqBackup !== undefined) {
+      checked++;
+      if (o.pqBackup) withBackup++;
+    }
     if (o.balance < 0n) throw new Error("negative balance in an observation");
     total += o.balance;
     if (o.balance > max) max = o.balance;
@@ -79,6 +103,7 @@ function group(obs: readonly Observation[]): GroupStats {
   return {
     size: obs.length,
     revealed,
+    revealedWithBackup: { checked, count: withBackup, share: checked ? round6(withBackup / checked) : null },
     revealedShare: obs.length ? round6(revealed / obs.length) : null,
     balance: {
       total: total.toString(),

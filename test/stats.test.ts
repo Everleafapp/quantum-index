@@ -47,3 +47,21 @@ test("aggregate rejects a negative balance", () => {
 test("round6", () => {
   assert.equal(round6(1 / 3), 0.333333);
 });
+
+test("third verdict: backup counts only where a registry was read; not measured is null, never zero", () => {
+  const none = aggregate([
+    { group: "a", revealed: true, balance: 1n },
+    { group: "a", revealed: false, balance: 1n },
+  ]);
+  assert.deepEqual(none.revealedWithBackup, { checked: 0, count: 0, share: null });
+  const some = aggregate([
+    { group: "a", revealed: true, balance: 1n, pqBackup: true },
+    { group: "a", revealed: true, balance: 1n, pqBackup: false },
+    { group: "a", revealed: true, balance: 1n },
+    { group: "a", revealed: false, balance: 1n },
+  ]);
+  assert.deepEqual(some.revealedWithBackup, { checked: 2, count: 1, share: 0.5 });
+  assert.deepEqual(some.groups.a.revealedWithBackup, { checked: 2, count: 1, share: 0.5 });
+  // A backup verdict on an unrevealed address is a sampler bug.
+  assert.throws(() => aggregate([{ group: "a", revealed: false, balance: 1n, pqBackup: true }]), /not revealed/);
+});
