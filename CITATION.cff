@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this index or its data, please cite it as below, with the snapshot date and the method version of the files you used."
+type: dataset
+title: "Everleaf Quantum Index"
+abstract: "A small, repeatable daily sample estimating, per chain, how much of what is actively used today already sits behind a public key that anyone can read on-chain. Aggregates only; method and biases in docs/METHOD.md."
+authors:
+  - name: "Everleaf"
+    email: "leaf@everleaf-app.xyz"
+repository-code: "https://github.com/Everleafapp/quantum-index"
+url: "https://github.com/Everleafapp/quantum-index"
+license: CC-BY-4.0
+version: "method 1.2.0"
+date-released: "2026-12-07"
+keywords:
+  - post-quantum
+  - public key exposure
+  - bitcoin
+  - ethereum
+  - solana
+  - starknet

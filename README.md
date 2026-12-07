@@ -96,6 +96,8 @@ per-address data; observations are aggregated in memory and discarded.
 4. Read each one once from public endpoints, with polite spacing: EVM code, nonce and balance; Bitcoin funded and
    spent totals; Solana owner and lamports.
 5. Publish counts, shares, a Wilson 95% interval and the balance shares, overall and per group.
+6. Since method 1.2.0 each revealed address can carry a third verdict, "post-quantum backup key registered", counted
+   only where a backup registry was actually read; none is read yet, so it is published as not measured.
 
 The full method, every exclusion and every known bias: [docs/METHOD.md](docs/METHOD.md).
 
@@ -119,5 +121,6 @@ data file records how many went to each host.
 - Code: [MIT](LICENSE).
 - Data (everything under `data/`): [Creative Commons Attribution 4.0](LICENSE-DATA). Please cite as
   "Everleaf Quantum Index, https://github.com/Everleafapp/quantum-index", with the snapshot date and method version.
+  [CITATION.cff](CITATION.cff) has the same in a machine-readable form (GitHub shows it as "Cite this repository").
 
 Questions and corrections: open an issue, or write to leaf@everleaf-app.xyz.
