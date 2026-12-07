@@ -3,6 +3,16 @@
 Method versions are listed with the data they apply to. Code changes that do not change the numbers are listed
 without a method bump.
 
+## Unreleased, method 1.1.0
+
+- Starknet: a sampler reading public JSON-RPC (spec 0.10). Candidates are INVOKE senders, DEPLOY_ACCOUNT addresses
+  and STRK and ETH Transfer recipients; each address is read in one batch (class, nonce, account getters, SNIP-6
+  support, STRK balance). Revealed: a deployed account showing a STARK-curve key, or an Ethereum-address or GUID
+  owner that has sent. Leaf accounts and undeployed addresses are not revealed; unreadable signers are excluded.
+- Method 1.1.0 adds Starknet only; the rules for the other chains are unchanged from 1.0.0.
+- First Starknet snapshot: `data/2026-12-07/starknet.json` (300 addresses, window capped at 300 blocks).
+- The client refuses `starknet_add*` methods and gains a settled batch (per-call errors are answers).
+
 ## 0.1.0 (2026-12-06), method 1.0.0
 
 - Samplers for Bitcoin (Esplora), five EVM chains (Ethereum, Base, Arbitrum One, BNB Chain, Avalanche C-Chain) and
