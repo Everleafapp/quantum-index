@@ -3,7 +3,15 @@
 Method versions are listed with the data they apply to. Code changes that do not change the numbers are listed
 without a method bump.
 
-## Unreleased, method 1.1.0
+## Unreleased, method 1.2.0
+
+- A third verdict, "revealed, post-quantum backup key registered", in the method (docs/METHOD.md, "Three verdicts")
+  and the data model: `revealed.withBackup` and `breakdown.<group>.revealedWithBackup` as `{ checked, count, share }`.
+  It counts only addresses whose backup registry a sampler actually read; no sampler reads one yet, so new files
+  report `checked: 0` (not measured). No existing data was changed; the CSV and `latest.json` are unchanged.
+- CITATION.cff for citing the index and its data.
+
+## Method 1.1.0
 
 - Starknet: a sampler reading public JSON-RPC (spec 0.10). Candidates are INVOKE senders, DEPLOY_ACCOUNT addresses
   and STRK and ETH Transfer recipients; each address is read in one batch (class, nonce, account getters, SNIP-6
