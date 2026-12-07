@@ -27,12 +27,13 @@ One file per chain and UTC day.
 | `revealed.count` | number | Kept addresses whose public key is on-chain. |
 | `revealed.share` | number | `count / sample.size`. |
 | `revealed.ci95` | [number, number] | Wilson score 95% interval for `share` (assumes independent draws; see the biases). |
+| `revealed.withBackup` | object | Method 1.2.0 and later. The third verdict, "revealed, post-quantum backup key registered": `{ checked, count, share }`. `checked` is the number of revealed addresses whose backup registry was read, `count` those with a backup, `share` is `count / checked` or `null`. `checked: 0` means not measured. Absent in older files. |
 | `balance.symbol`, `balance.decimals` | string, number | Native coin. |
 | `balance.total` | string | Sum of native balances of the kept addresses. |
 | `balance.revealed` | string | The part of `total` held by addresses with a revealed key. |
 | `balance.share` | number | `revealed / total`. |
 | `balance.maxSingleShare` | number | The largest single address's balance as a share of `total`. |
-| `breakdown` | object | The same statistics per group: `{ size, revealed, revealedShare, balance: { total, revealed, share, maxSingleShare } }`. Groups: Bitcoin `p2pk`, `p2pkh`, `p2wpkh`, `p2sh`, `p2wsh`, `p2tr`, `other` (bare multisig); EVM `sentInWindow`, `receivedOnly`; Solana `signedInWindow`, `notSignedInWindow`; Starknet `sentInWindow`, `receivedOnly`. |
+| `breakdown` | object | The same statistics per group: `{ size, revealed, revealedWithBackup: { checked, count, share }, revealedShare, balance: { total, revealed, share, maxSingleShare } }` (`revealedWithBackup` from method 1.2.0). Groups: Bitcoin `p2pk`, `p2pkh`, `p2wpkh`, `p2sh`, `p2wsh`, `p2tr`, `other` (bare multisig); EVM `sentInWindow`, `receivedOnly`; Solana `signedInWindow`, `notSignedInWindow`; Starknet `sentInWindow`, `receivedOnly`. |
 | `requests` | object | Requests sent per endpoint host while sampling. |
 | `notes` | string[] | Plain-language notes on what this file does and does not cover. |
 

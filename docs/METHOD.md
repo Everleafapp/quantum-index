@@ -1,4 +1,4 @@
-# Method (version 1.1.0)
+# Method (version 1.2.0)
 
 This index estimates, per chain, how much of what is **actively used today** already sits behind a public key that
 anyone can read on-chain. It is a small, repeatable sample, not a census. Read the [biases](#biases-read-this-first)
@@ -23,6 +23,32 @@ stays there ("harvest now, decrypt later").
 
 These are the same rules as the exposure scanner in
 [quantum-kit](https://github.com/Everleafapp/quantum-kit) (`src/exposure`).
+
+## Three verdicts
+
+Every kept address gets one of three verdicts (method 1.2.0):
+
+| verdict | meaning | published as |
+|---|---|---|
+| not revealed | the controlling public key is not on-chain yet | `size - revealed.count` |
+| revealed | the public key is on-chain, and no post-quantum backup key is known for the address | `revealed.count - revealed.withBackup.count` |
+| revealed, post-quantum backup key registered | the public key is on-chain, but the owner has registered a hash-based or other post-quantum key that can take over or move the funds, in a registry this index reads | `revealed.withBackup.count` |
+
+The third verdict exists because a revealed key is not the end of the story when the owner has already prepared a
+post-quantum way out: for example a hash-based key registered for the address in an on-chain registry, or a
+protocol-level backup key once one exists on that chain. It is counted **only where a sampler actually read such a
+registry for the address**:
+
+- `revealed.withBackup.checked` is the number of revealed addresses whose registry was read; `count` those with a
+  backup; `share` is `count / checked`, or `null` when `checked` is 0.
+- `checked = 0` means **not measured**, never "nobody has a backup".
+- As of method 1.2.0 (2026-12-07) no sampler reads a backup registry: no chain in this index has one that the index
+  can read and trust yet, so every file reports `checked: 0`, `share: null`. A registry is added to a sampler only
+  with a method bump that names it, its address and how a registration is verified.
+- Contracts and hash-based accounts (for example Leaf Vaults on EVM, leaf accounts on Starknet) are not in this verdict:
+  contracts are excluded on EVM, and leaf accounts are already "not revealed".
+
+Files written under method 1.1.0 or earlier have no `revealed.withBackup` field; treat it as not measured.
 
 ## Sampling, step by step
 
@@ -129,5 +155,5 @@ npm run build:data                     # rebuild latest.json, the CSV and the RE
 ## Versioning
 
 `method` in every file is this document's version. Any change to the window sizes, sample sizes, candidate rules or
-the definition of "revealed" bumps it and is listed in [CHANGELOG.md](../CHANGELOG.md). Files from different method
+the definition of "revealed" or of the verdicts bumps it and is listed in [CHANGELOG.md](../CHANGELOG.md). Files from different method
 versions are kept side by side and should not be compared without reading both versions.
