@@ -4,7 +4,7 @@ import type { ChainConfig, Family } from "./chains.ts";
 
 export const SCHEMA_VERSION = 1;
 /** Bump on any change to what is sampled or how "revealed" is decided; see CHANGELOG.md. */
-export const METHOD_VERSION = "1.0.0";
+export const METHOD_VERSION = "1.1.0";
 
 export interface Range {
   unit: "block" | "slot";

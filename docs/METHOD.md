@@ -1,4 +1,4 @@
-# Method (version 1.0.0)
+# Method (version 1.1.0)
 
 This index estimates, per chain, how much of what is **actively used today** already sits behind a public key that
 anyone can read on-chain. It is a small, repeatable sample, not a census. Read the [biases](#biases-read-this-first)
@@ -17,6 +17,9 @@ stays there ("harvest now, decrypt later").
 | Bitcoin p2pk, p2tr, bare multisig | always: the key is in the output script | Esplora `scriptpubkey_type` |
 | Bitcoin p2pkh, p2wpkh, p2sh, p2wsh | the address has spent at least once (the spend shows the key or script) | Esplora `chain_stats.spent_txo_count` |
 | Solana wallets | always: the address is the ed25519 public key | `getMultipleAccounts` owner + an on-curve check |
+| Starknet account with a STARK-curve key | always once deployed: the key is in the account's storage and its deployment | `get_public_key`, `getPublicKey`, `get_signer`, `getSigner`, `get_signers`, or `get_owner` above 160 bits |
+| Starknet account owned by an Ethereum address or a GUID-only signer | the account has sent a transaction (nonce > 0) | `get_owner` of 160 bits or less, `get_owner_guid`, `starknet_getNonce` |
+| Starknet leaf account, or nothing deployed at the address | never: hash-based keys, or only a hash of the future key | `signer_info`, `starknet_getClassHashAt` |
 
 These are the same rules as the exposure scanner in
 [quantum-kit](https://github.com/Everleafapp/quantum-kit) (`src/exposure`).
@@ -29,12 +32,17 @@ These are the same rules as the exposure scanner in
    4 x the sample size in distinct addresses, or a cap is reached (60, 150, 80, 600, 400 blocks). Quiet and busy
    chains thus get comparable candidate pools; the window is seconds to minutes of activity (Bitcoin about half an
    hour). Token `Transfer` events are then read over the same window in ranges of 50 blocks, all or nothing.
+   Starknet: at least 10 blocks, 10 behind the latest, grown backwards until the senders alone name 2 x the sample
+   size (cap 300 blocks); STRK and ETH `Transfer` events over the window are then added, all or nothing.
 2. **Candidates.** Addresses that took part in the window:
    - EVM: senders and recipients of ordinary transactions (types 0x0 to 0x4; chain system and deposit transactions are
      skipped), plus recipients of token `Transfer` events (ERC-20 and ERC-721). Burns to the zero address are skipped.
    - Bitcoin: output addresses of the transactions on 8 pages of 25 transactions per block. Raw p2pk outputs have no
      address and are keyed by their Esplora script hash. OP_RETURN, anchor and unknown outputs are skipped.
    - Solana: writable accounts of every non-vote transaction.
+   - Starknet: senders of INVOKE transactions and addresses of DEPLOY_ACCOUNT transactions (`sentInWindow`), plus
+     recipients of STRK and ETH `Transfer` events (`receivedOnly`). Cairo 1 tokens carry the recipient in the event
+     keys, older ones in the data; both are read.
 3. **Order.** Candidates are sorted by `sha256(seed + ":" + address)`, where the seed is `<chain>:<first>-<last>` of
    the window. Bitcoin pages are chosen the same way per block (`<seed>:<height>`). No random numbers are used, so the
    same window always gives the same order.
@@ -43,19 +51,25 @@ These are the same rules as the exposure scanner in
    - EVM: contracts (any code that is not an EIP-7702 delegation).
    - Solana: program-derived addresses (off the ed25519 curve, so no key exists), accounts owned by a program other
      than the System Program (only that program can move their lamports), programs, and closed accounts.
+   - Starknet: deployed contracts that answer none of the account getters and do not report SNIP-6 support
+     (`contract`), and accounts that report SNIP-6 but whose signer none of the getters show (`unknownSigner`).
+     Addresses with nothing deployed are kept: funds can sit there, under a key that is not on-chain yet.
    - Any chain: an address no endpoint answered for (`unread`).
 5. **Read.** For each drawn address, once: EVM `eth_getCode`, `eth_getTransactionCount`, `eth_getBalance` at
    `latest` (one JSON-RPC batch); Bitcoin `GET /address/:a` (or `/scripthash/:h`); Solana `getMultipleAccounts` in
-   batches of 100 without account data. The chain height before and after the reads is recorded as `stateRead`.
+   batches of 100 without account data; Starknet one JSON-RPC batch of 12 per address (class hash, nonce, the
+   getters, SNIP-5 `supports_interface` for the SNIP-6 id, STRK `balance_of`). The chain height before and after the
+   reads is recorded as `stateRead`.
 6. **Aggregate.** Per chain: sample size, number and share of addresses with a revealed key, a Wilson 95% interval
    for that share, the sample's total native balance, the part behind revealed keys and its share, and the largest
    single address's share of the total. The same per group: role in the window (EVM `sentInWindow` /
-   `receivedOnly`, Solana `signedInWindow` / `notSignedInWindow`) or the Bitcoin address type.
+   `receivedOnly`, Solana `signedInWindow` / `notSignedInWindow`, Starknet `sentInWindow` / `receivedOnly`) or the
+   Bitcoin address type.
 7. **Publish.** Only those aggregates are written (`data/<date>/<chain>.json`, `data/latest.json`,
    `data/snapshots.csv`). The per-address observations stay in memory and are discarded; no address is written,
    ranked or labelled anywhere.
 
-Requests are spaced per host (120 ms on EVM endpoints, 400 ms on Bitcoin and Solana), retried at most twice after an
+Requests are spaced per host (120 ms on EVM endpoints, 150 ms on Starknet, 400 ms on Bitcoin and Solana), retried at most twice after an
 HTTP 429, and counted in each file's `requests` field. Only read methods are called; the client refuses any method
 that sends or signs.
 
@@ -89,6 +103,11 @@ that sends or signs.
 - **Bitcoin specifics.** Only outputs (receiving addresses) are candidates. Wrapped SegWit (p2sh-p2wpkh) counts as
   p2sh. Balances are confirmed funded minus spent, without the mempool. Pages are drawn uniformly within a block, but
   transactions in a block are not in random order.
+- **Starknet specifics.** Every Starknet account is a contract, so "revealed" depends on the account's code; the
+  scanner recognises it through common getters (OpenZeppelin, Argent, Braavos and similar). Accounts it cannot read are
+  excluded, not counted as safe. Sent or not, a STARK-curve account's key is public from deployment, so the
+  `receivedOnly` group is not "unrevealed by definition" as on EVM chains. Balances are STRK only; ETH on Starknet
+  and other tokens are not counted.
 - **Public endpoints.** Data is what public RPC and Esplora endpoints served, not checked against an own node.
 - **One snapshot is one moment.** Time of day, market activity and single large actors all move these numbers.
 

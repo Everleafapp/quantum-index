@@ -13,7 +13,7 @@ One file per chain and UTC day.
 | `schema` | number | Schema version, `1`. |
 | `method` | string | Method version, see [METHOD.md](METHOD.md). |
 | `chain`, `name` | string | Chain id (`bitcoin`, `ethereum`, `base`, `arbitrum`, `bsc`, `avalanche`, `solana`) and display name. |
-| `family` | string | `bitcoin`, `evm` or `solana`. |
+| `family` | string | `bitcoin`, `evm`, `solana` or `starknet`. |
 | `date` | string | UTC day, `YYYY-MM-DD`; also the folder name. |
 | `collectedAt` | string | ISO time the sampler finished. |
 | `window` | object | `{ unit: "block" \| "slot", from, to, blocks }`: where candidates came from. |
@@ -22,7 +22,7 @@ One file per chain and UTC day.
 | `sample.target` | number | Addresses the method aims for. |
 | `sample.size` | number | Addresses kept. Lower than `target` only when the window ran out of candidates. |
 | `sample.checked` | number | Candidates looked at to reach `size`. |
-| `sample.excluded` | object | Why the other checked candidates were skipped: `contract`, `pda`, `programOwned`, `program`, `closed`, `unread`. |
+| `sample.excluded` | object | Why the other checked candidates were skipped: `contract`, `pda`, `programOwned`, `program`, `closed`, `unknownSigner` (Starknet), `unread`. |
 | `sample.seed`, `sample.order` | string | The seed and the ordering rule, `sha256(seed:address)`. |
 | `revealed.count` | number | Kept addresses whose public key is on-chain. |
 | `revealed.share` | number | `count / sample.size`. |
@@ -32,7 +32,7 @@ One file per chain and UTC day.
 | `balance.revealed` | string | The part of `total` held by addresses with a revealed key. |
 | `balance.share` | number | `revealed / total`. |
 | `balance.maxSingleShare` | number | The largest single address's balance as a share of `total`. |
-| `breakdown` | object | The same statistics per group: `{ size, revealed, revealedShare, balance: { total, revealed, share, maxSingleShare } }`. Groups: Bitcoin `p2pk`, `p2pkh`, `p2wpkh`, `p2sh`, `p2wsh`, `p2tr`, `other` (bare multisig); EVM `sentInWindow`, `receivedOnly`; Solana `signedInWindow`, `notSignedInWindow`. |
+| `breakdown` | object | The same statistics per group: `{ size, revealed, revealedShare, balance: { total, revealed, share, maxSingleShare } }`. Groups: Bitcoin `p2pk`, `p2pkh`, `p2wpkh`, `p2sh`, `p2wsh`, `p2tr`, `other` (bare multisig); EVM `sentInWindow`, `receivedOnly`; Solana `signedInWindow`, `notSignedInWindow`; Starknet `sentInWindow`, `receivedOnly`. |
 | `requests` | object | Requests sent per endpoint host while sampling. |
 | `notes` | string[] | Plain-language notes on what this file does and does not cover. |
 
