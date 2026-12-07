@@ -34,7 +34,7 @@ export class RpcError extends Error {
   }
 }
 
-const WRITE_METHODS = /^(eth_send|eth_sign|personal_|sendTransaction|requestAirdrop|eth_submit|wallet_)/;
+const WRITE_METHODS = /^(eth_send|eth_sign|personal_|sendTransaction|requestAirdrop|eth_submit|wallet_|starknet_add)/;
 
 export function assertReadOnly(method: string): void {
   if (WRITE_METHODS.test(method)) throw new RpcError(`refusing a write method: ${method}`);
@@ -144,6 +144,35 @@ export class Client {
     const e = last as RpcError;
     const what = calls.length === 1 ? calls[0].method : `batch of ${calls.length}`;
     throw new RpcError(`${what} failed on every endpoint (last: ${e?.url ? host(e.url) + ": " : ""}${e?.message ?? e})`);
+  }
+
+  /**
+   * Several JSON-RPC calls in one batch, where an error answer is a result of its own (Starknet reports a missing entry
+   * point or an undeployed address as an error). Only a transport failure or an incomplete answer moves on to the
+   * next URL.
+   */
+  async batchSettled<T = unknown>(urls: readonly string[], calls: readonly Call[]): Promise<({ result: T } | { error: { code?: number; message?: string } })[]> {
+    if (!urls.length) throw new RpcError("no RPC URL given");
+    for (const c of calls) assertReadOnly(c.method);
+    let last: unknown;
+    for (const url of urls) {
+      try {
+        const reqs = calls.map((c, i) => ({ jsonrpc: "2.0", id: i + 1, method: c.method, params: c.params }));
+        const j = await this.once(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(reqs) });
+        if (!Array.isArray(j)) throw new RpcError("batch not supported", url);
+        return calls.map((_, i) => {
+          const a = (j as { id?: number; result?: T; error?: { code?: number; message?: string } }[]).find((x) => x && x.id === i + 1);
+          if (!a) throw new RpcError("incomplete batch answer", url);
+          if (a.error) return { error: a.error };
+          if (!("result" in a)) throw new RpcError("malformed RPC answer", url);
+          return { result: a.result as T };
+        });
+      } catch (e) {
+        last = e;
+      }
+    }
+    const e = last as RpcError;
+    throw new RpcError(`batch of ${calls.length} failed on every endpoint (last: ${e?.url ? host(e.url) + ": " : ""}${e?.message ?? e})`);
   }
 
   /** GET a JSON document from the first base URL that answers (Esplora-style REST APIs). */
