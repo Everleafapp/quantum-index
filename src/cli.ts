@@ -13,6 +13,7 @@ import { toSnapshot, type SamplerResult } from "./snapshot.ts";
 import { sampleEvm } from "./evm.ts";
 import { sampleBitcoin } from "./bitcoin.ts";
 import { sampleSolana } from "./solana.ts";
+import { sampleStarknet } from "./starknet.ts";
 import { pct, rebuild, writeChain } from "./publish.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +23,7 @@ export async function runChain(c: ChainConfig, log: (s: string) => void): Promis
   let r: SamplerResult;
   if (c.family === "evm") r = await sampleEvm(c, client, { log });
   else if (c.family === "bitcoin") r = await sampleBitcoin(c, client, { log });
+  else if (c.family === "starknet") r = await sampleStarknet(c, client, { log });
   else r = await sampleSolana(c, client, { log });
   return toSnapshot(c, r, client.requestLog(), new Date());
 }

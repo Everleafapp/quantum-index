@@ -3,7 +3,7 @@
  * of each window and sample. Changing any of these numbers changes the method: bump METHOD_VERSION in snapshot.ts.
  */
 
-export type Family = "evm" | "bitcoin" | "solana";
+export type Family = "evm" | "bitcoin" | "solana" | "starknet";
 
 interface Base {
   id: string;
@@ -42,7 +42,14 @@ export interface BitcoinConfig extends Base {
 export interface SolanaConfig extends Base {
   family: "solana";
 }
-export type ChainConfig = EvmChainConfig | BitcoinConfig | SolanaConfig;
+export interface StarknetConfig extends Base {
+  family: "starknet";
+  /** The chain id felt ("SN_MAIN" as a short string). */
+  chainId: string;
+  /** The window grows backwards until its senders name CANDIDATE_FACTOR / 2 x sampleSize addresses or it reaches this. */
+  maxWindowBlocks: number;
+}
+export type ChainConfig = EvmChainConfig | BitcoinConfig | SolanaConfig | StarknetConfig;
 
 export const CHAINS: readonly ChainConfig[] = [
   {
@@ -79,6 +86,11 @@ export const CHAINS: readonly ChainConfig[] = [
     id: "solana", name: "Solana", family: "solana", symbol: "SOL", decimals: 9,
     sampleSize: 400, windowBlocks: 10, confirmations: 0, minIntervalMs: 400,
     endpoints: ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"],
+  },
+  {
+    id: "starknet", name: "Starknet", family: "starknet", chainId: "0x534e5f4d41494e", symbol: "STRK", decimals: 18,
+    sampleSize: 300, windowBlocks: 10, confirmations: 10, minIntervalMs: 150, maxWindowBlocks: 300,
+    endpoints: ["https://starknet-rpc.publicnode.com", "https://api.zan.top/public/starknet-mainnet/rpc/v0_10"],
   },
 ];
 

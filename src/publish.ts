@@ -142,7 +142,7 @@ export function pct(x: number | null | undefined, digits = 1): string {
 }
 
 /** The group of addresses that did not send in the window (the informative one where senders are revealed by definition). */
-const QUIET_GROUP: Record<string, string> = { evm: "receivedOnly", solana: "notSignedInWindow" };
+const QUIET_GROUP: Record<string, string> = { evm: "receivedOnly", solana: "notSignedInWindow", starknet: "receivedOnly" };
 
 function quietCell(s: ChainSnapshot): string {
   const g = s.breakdown[QUIET_GROUP[s.family] ?? ""];
