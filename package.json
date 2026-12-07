@@ -11,6 +11,7 @@
     "bitcoin",
     "ethereum",
     "solana",
+    "starknet",
     "dataset",
     "everleaf"
   ],

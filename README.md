@@ -23,6 +23,7 @@ Made by [Everleaf](https://everleaf-app.xyz). To check a single wallet of your o
 | [BNB Chain](data/2026-12-06/bsc.json) | 2026-12-06 | blocks 137790627–137790640 | 300 | 97.3% (94.8%–98.6%) | 93.2% of 117 | >99.9% of BNB | 30.5% |
 | [Avalanche C-Chain](data/2026-12-06/avalanche.json) | 2026-12-06 | blocks 102397696–102398295 | 300 | 91.0% (87.2%–93.7%) | 53.4% of 58 | >99.9% of AVAX | 28.4% |
 | [Solana](data/2026-12-06/solana.json) | 2026-12-06 | slots 478240099–478240108 | 400 | 100.0% (99.0%–100.0%) | 100.0% of 130 | 100.0% of SOL | 60.7% |
+| [Starknet](data/2026-12-07/starknet.json) | 2026-12-07 | blocks 19120362–19120661 | 300 | 91.3% (87.6%–94.0%) | 62.9% of 70 | 98.7% of STRK | 45.9% |
 <!-- index:end -->
 
 How to read it:
@@ -32,13 +33,15 @@ How to read it:
 - **Of those that did not send in the window**: senders' keys are revealed by definition, so this is the more telling
   figure: EVM addresses that only received (a transaction or a token transfer), Solana wallets that did not sign.
   Bitcoin candidates are all output addresses already.
-- **Native balance behind revealed keys**: of the sample's native coin (BTC, ETH, BNB, AVAX, SOL), the share held by
-  those addresses. Tokens are not counted.
+- **Native balance behind revealed keys**: of the sample's native coin (BTC, ETH, BNB, AVAX, SOL, STRK), the share held by
+  those addresses. Tokens are not counted. Starknet counts STRK, its fee token.
 - **Largest single address**: how much of the sample's balance one address holds. When it is high, the balance share
   mostly describes that one address.
 - The samples are **recently active addresses**, which skews hard towards exchanges, bots and hot wallets. They say
   little about dormant coins or a chain's whole supply. EVM numbers are a lower bound (only the sampled chain's
-  history is read). Solana is 100% by design: a Solana address is its public key. Read
+  history is read). Solana is 100% by design: a Solana address is its public key. On Starknet every account is a
+  contract: an account with a STARK-curve key shows it from deployment, sent or not, so its `receivedOnly` group is
+  not unrevealed by definition; accounts whose signer cannot be read are excluded. Read
   [docs/METHOD.md](docs/METHOD.md) before quoting a number.
 
 ### Bitcoin by address type

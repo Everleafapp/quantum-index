@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "method": "1.1.0",
+  "chain": "starknet",
+  "name": "Starknet",
+  "family": "starknet",
+  "date": "2026-12-07",
+  "collectedAt": "2026-12-07T07:19:22.904Z",
+  "window": {
+    "unit": "block",
+    "from": 19120362,
+    "to": 19120661,
+    "blocks": 300
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 19120698,
+    "to": 19120796
+  },
+  "population": 564,
+  "sample": {
+    "target": 300,
+    "size": 300,
+    "checked": 385,
+    "excluded": {
+      "contract": 84,
+      "unknownSigner": 1,
+      "unread": 0
+    },
+    "seed": "starknet:19120362-19120661",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 274,
+    "share": 0.913333,
+    "ci95": [
+      0.876043,
+      0.940172
+    ]
+  },
+  "balance": {
+    "symbol": "STRK",
+    "decimals": 18,
+    "total": "504612573035601544735206616",
+    "revealed": "497860800349389742730212172",
+    "share": 0.98662,
+    "maxSingleShare": 0.459119
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 230,
+      "revealed": 230,
+      "revealedShare": 1,
+      "balance": {
+        "total": "398526321037396279811359398",
+        "revealed": "398526321037396279811359398",
+        "share": 1,
+        "maxSingleShare": 0.581334
+      }
+    },
+    "receivedOnly": {
+      "size": 70,
+      "revealed": 44,
+      "revealedShare": 0.628571,
+      "balance": {
+        "total": "106086251998205264923847218",
+        "revealed": "99334479311993462918852774",
+        "share": 0.936356,
+        "maxSingleShare": 0.390428
+      }
+    }
+  },
+  "requests": {
+    "starknet-rpc.publicnode.com": 730
+  },
+  "notes": [
+    "Candidates: INVOKE senders and DEPLOY_ACCOUNT addresses, and recipients of STRK and ETH Transfer events in the window.",
+    "Revealed: a deployed account showing a STARK-curve key through a getter; an Ethereum-address or GUID owner once nonce > 0. Leaf accounts and undeployed addresses are not revealed.",
+    "Excluded: contracts that are not accounts, and accounts whose signer none of the getters show.",
+    "STRK only; ETH and other token balances are not counted."
+  ]
+}

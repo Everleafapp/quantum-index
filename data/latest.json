@@ -170,6 +170,30 @@
       "balanceSymbol": "SOL",
       "balanceShare": 1,
       "maxSingleShare": 0.607491
+    },
+    {
+      "chain": "starknet",
+      "name": "Starknet",
+      "family": "starknet",
+      "date": "2026-12-07",
+      "method": "1.1.0",
+      "file": "data/2026-12-07/starknet.json",
+      "window": {
+        "unit": "block",
+        "from": 19120362,
+        "to": 19120661,
+        "blocks": 300
+      },
+      "population": 564,
+      "sampleSize": 300,
+      "revealedShare": 0.913333,
+      "ci95": [
+        0.876043,
+        0.940172
+      ],
+      "balanceSymbol": "STRK",
+      "balanceShare": 0.98662,
+      "maxSingleShare": 0.459119
     }
   ]
 }
