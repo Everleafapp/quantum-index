@@ -12,18 +12,19 @@ One file per chain and UTC day.
 |---|---|---|
 | `schema` | number | Schema version, `1`. |
 | `method` | string | Method version, see [METHOD.md](METHOD.md). |
-| `chain`, `name` | string | Chain id (`bitcoin`, `ethereum`, `base`, `arbitrum`, `bsc`, `avalanche`, `solana`) and display name. |
+| `chain`, `name` | string | Chain id (`bitcoin`, `ethereum`, `base`, `arbitrum`, `bsc`, `avalanche`, `elysium`, `hyperevm`, `robinhood`, `megaeth`, `arc`, `monad`, `xlayer`, `stable`, `solana`, `starknet`) and display name. |
 | `family` | string | `bitcoin`, `evm`, `solana` or `starknet`. |
 | `date` | string | UTC day, `YYYY-MM-DD`; also the folder name. |
 | `collectedAt` | string | ISO time the sampler finished. |
-| `window` | object | `{ unit: "block" \| "slot", from, to, blocks }`: where candidates came from. |
+| `window` | object | `{ unit: "block" \| "slot", from, to, blocks }`: where candidates came from. With several windows: from the oldest window's first block to the newest window's last, and `blocks` counts only the blocks read. |
+| `windows` | object[] | Method 1.3.0 and later: one entry per window, oldest first, `{ unit, from, to, blocks, seed, population, checked, size, revealed }`. Absent in older files. |
 | `stateRead` | object | `{ unit, from, to }`: chain height at the first and last balance read. |
-| `population` | number | Distinct candidate addresses in the window. |
-| `sample.target` | number | Addresses the method aims for. |
+| `population` | number | Distinct candidate addresses in the window (with several windows: the sum over windows). |
+| `sample.target` | number | Addresses the method aims for (per-window target x windows). |
 | `sample.size` | number | Addresses kept. Lower than `target` only when the window ran out of candidates. |
 | `sample.checked` | number | Candidates looked at to reach `size`. |
-| `sample.excluded` | object | Why the other checked candidates were skipped: `contract`, `pda`, `programOwned`, `program`, `closed`, `unknownSigner` (Starknet), `unread`. |
-| `sample.seed`, `sample.order` | string | The seed and the ordering rule, `sha256(seed:address)`. |
+| `sample.excluded` | object | Why the other checked candidates were skipped: `contract`, `pda`, `programOwned`, `program`, `closed`, `unknownSigner` (Starknet), `unread`, `earlierWindow` (already read in another window of the same snapshot; method 1.3.0). |
+| `sample.seed`, `sample.order` | string | The seed and the ordering rule, `sha256(seed:address)`. With several windows, the windows' seeds separated by spaces. |
 | `revealed.count` | number | Kept addresses whose public key is on-chain. |
 | `revealed.share` | number | `count / sample.size`. |
 | `revealed.ci95` | [number, number] | Wilson score 95% interval for `share` (assumes independent draws; see the biases). |
@@ -34,6 +35,7 @@ One file per chain and UTC day.
 | `balance.share` | number | `revealed / total`. |
 | `balance.maxSingleShare` | number | The largest single address's balance as a share of `total`. |
 | `breakdown` | object | The same statistics per group: `{ size, revealed, revealedWithBackup: { checked, count, share }, revealedShare, balance: { total, revealed, share, maxSingleShare } }` (`revealedWithBackup` from method 1.2.0). Groups: Bitcoin `p2pk`, `p2pkh`, `p2wpkh`, `p2sh`, `p2wsh`, `p2tr`, `other` (bare multisig); EVM `sentInWindow`, `receivedOnly`; Solana `signedInWindow`, `notSignedInWindow`; Starknet `sentInWindow`, `receivedOnly`. |
+| `reuse` | object | Bitcoin only, method 1.3.0 and later: per address type and `all`, `{ addresses, receivedMoreThanOnce, spentAndStillFunded, spentAndStillFundedBalance, balance }` (see METHOD.md, "Bitcoin address reuse"). |
 | `requests` | object | Requests sent per endpoint host while sampling. |
 | `notes` | string[] | Plain-language notes on what this file does and does not cover. |
 

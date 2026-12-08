@@ -1,4 +1,4 @@
-# Method (version 1.2.0)
+# Method (version 1.3.0)
 
 This index estimates, per chain, how much of what is **actively used today** already sits behind a public key that
 anyone can read on-chain. It is a small, repeatable sample, not a census. Read the [biases](#biases-read-this-first)
@@ -52,18 +52,26 @@ Files written under method 1.1.0 or earlier have no `revealed.withBackup` field;
 
 ## Sampling, step by step
 
-1. **Window.** The newest settled blocks of the chain (`src/chains.ts`). Bitcoin: 3 blocks, 2 confirmations behind
-   the tip. Solana: the last 10 produced finalized slots. EVM chains: a minimum number of blocks (Ethereum 5, Base 3,
-   BNB Chain 5, Avalanche 20, Arbitrum 40), grown backwards one block at a time until the transactions in it name
-   4 x the sample size in distinct addresses, or a cap is reached (60, 150, 80, 600, 400 blocks). Quiet and busy
-   chains thus get comparable candidate pools; the window is seconds to minutes of activity (Bitcoin about half an
-   hour). Token `Transfer` events are then read over the same window in ranges of 50 blocks, all or nothing.
-   Starknet: at least 10 blocks, 10 behind the latest, grown backwards until the senders alone name 2 x the sample
-   size (cap 300 blocks); STRK and ETH `Transfer` events over the window are then added, all or nothing.
+1. **Windows.** Since method 1.3.0 each snapshot reads **three windows** per chain, about 8 hours apart: the newest
+   settled one, and two that end a fixed number of blocks (Solana: slots) earlier, set in `src/chains.ts` from block
+   times measured on 2026-12-08 (`windowGap`). One snapshot thus covers three moments spread over about 16 hours of
+   the chain's day instead of one. Each window is built as before:
+   - Bitcoin: 3 blocks, the newest 2 confirmations behind the tip.
+   - Solana: 10 produced finalized slots.
+   - EVM chains: a minimum number of blocks, grown backwards one block at a time until the transactions in it name
+     4 x the per-window sample size in distinct addresses, or a cap is reached. Token `Transfer` events are then read
+     over the same window in ranges of 50 blocks, all or nothing.
+   - Starknet: at least 10 blocks, 10 behind the latest, grown backwards until the senders alone name 2 x the
+     per-window sample size, or a cap; STRK and ETH `Transfer` events over the window are then added, all or nothing.
+
+   Minimum and cap per chain (blocks): Ethereum 5/60, Base 3/150, Arbitrum One 40/400, BNB Chain 5/80, Avalanche
+   20/600, Starknet 10/900, Elysium 20/1500, HyperEVM 10/800, Robinhood Chain 20/600, MegaETH 10/1500, Arc 20/2000,
+   Monad 10/600, X Layer 10/400, Stable 20/2000. Quiet chains reach the cap and get a smaller candidate pool; the
+   file says so (`windows[].population`).
 2. **Candidates.** Addresses that took part in the window:
    - EVM: senders and recipients of ordinary transactions (types 0x0 to 0x4; chain system and deposit transactions are
      skipped), plus recipients of token `Transfer` events (ERC-20 and ERC-721). Burns to the zero address are skipped.
-   - Bitcoin: output addresses of the transactions on 8 pages of 25 transactions per block. Raw p2pk outputs have no
+   - Bitcoin: output addresses of the transactions on 16 pages of 25 transactions per block (8 before method 1.3.0). Raw p2pk outputs have no
      address and are keyed by their Esplora script hash. OP_RETURN, anchor and unknown outputs are skipped.
    - Solana: writable accounts of every non-vote transaction.
    - Starknet: senders of INVOKE transactions and addresses of DEPLOY_ACCOUNT transactions (`sentInWindow`), plus
@@ -72,7 +80,10 @@ Files written under method 1.1.0 or earlier have no `revealed.withBackup` field;
 3. **Order.** Candidates are sorted by `sha256(seed + ":" + address)`, where the seed is `<chain>:<first>-<last>` of
    the window. Bitcoin pages are chosen the same way per block (`<seed>:<height>`). No random numbers are used, so the
    same window always gives the same order.
-4. **Draw.** Candidates are read in that order until the target is reached: 300 per chain, 400 on Solana.
+4. **Draw.** Candidates are read in that order until the window's target is reached: 300 per window, 400 on
+   Solana, so 900 (Solana 1,200) per snapshot. The newest window is drawn first; a later (older) window skips every
+   address an earlier one already read and counts it in `sample.excluded.earlierWindow`, so no address is counted
+   twice.
    Candidates without a key of their own are skipped and counted in `sample.excluded`:
    - EVM: contracts (any code that is not an EIP-7702 delegation).
    - Solana: program-derived addresses (off the ed25519 curve, so no key exists), accounts owned by a program other
@@ -99,6 +110,23 @@ Requests are spaced per host (120 ms on EVM endpoints, 150 ms on Starknet, 400 m
 HTTP 429, and counted in each file's `requests` field. Only read methods are called; the client refuses any method
 that sends or signs.
 
+## Bitcoin address reuse
+
+Method 1.3.0 adds a reuse count to every Bitcoin snapshot (`reuse` in the file, a table in the README). It uses the
+same sampled addresses and the same single read per address (`chain_stats` from Esplora), so it is **a sample of
+recently paid addresses, not a census of the UTXO set**. Per address type and in total:
+
+| Count | Rule |
+|---|---|
+| `addresses` | sampled addresses of that type |
+| `receivedMoreThanOnce` | `funded_txo_count > 1`: more than one output has ever paid the address |
+| `spentAndStillFunded` | `spent_txo_count > 0` and a balance above zero: the address has spent, so for p2pkh, p2wpkh, p2sh and p2wsh the key or script is on-chain, and coins are still there |
+| `spentAndStillFundedBalance`, `balance` | satoshis at those addresses, and at all sampled addresses of the type |
+
+For p2pk and p2tr the key is public from the first payment, so reuse there does not change exposure; the count is
+still shown. Change outputs paid back to the same address count as reuse. Exchange and service addresses dominate
+recent activity, so these shares describe what is moving now, not typical personal wallets.
+
 ## Biases (read this first)
 
 - **Activity bias.** Only addresses active in a window of seconds to minutes are sampled. That over-represents what
@@ -118,7 +146,7 @@ that sends or signs.
 - **The balance share is fragile.** With a few hundred addresses, one exchange wallet can hold most of the sample's
   balance. `maxSingleShare` shows how much a single address weighs; when it is high, the balance share mostly tells you
   about that one address. No interval is given for the balance share for that reason.
-- **Clustered draws.** Candidates come from a handful of consecutive blocks, and on Bitcoin from pages of 25
+- **Clustered draws.** Candidates come from three handfuls of consecutive blocks, and on Bitcoin from pages of 25
   consecutive transactions. The Wilson interval assumes independent draws, so the true uncertainty is wider than the
   interval shown.
 - **Native coin only.** Tokens (stablecoins, wrapped assets) are not counted, and nothing is converted to a common
@@ -134,7 +162,12 @@ that sends or signs.
   excluded, not counted as safe. Sent or not, a STARK-curve account's key is public from deployment, so the
   `receivedOnly` group is not "unrevealed by definition" as on EVM chains. Balances are STRK only; ETH on Starknet
   and other tokens are not counted.
-- **Public endpoints.** Data is what public RPC and Esplora endpoints served, not checked against an own node.
+- **Public endpoints.** Data is what public RPC and Esplora endpoints served, not checked against an own node. The
+  eight chains added in method 1.3.0 (Elysium, HyperEVM, Robinhood Chain, MegaETH, Arc, Monad, X Layer, Stable) are
+  read from the public endpoints listed in `src/chains.ts`, which were checked live on 2026-12-08 (chain id, block
+  height, old blocks served).
+- **Stablecoin gas.** Arc pays gas in USDC and Stable in USDT0; their "native balance" is that coin, as the chain's
+  RPC reports it with 18 decimals.
 - **One snapshot is one moment.** Time of day, market activity and single large actors all move these numbers.
 
 ## Reproducing a snapshot
