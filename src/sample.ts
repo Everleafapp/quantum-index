@@ -40,3 +40,19 @@ export async function drawSample<T>(
   }
   return { kept, checked };
 }
+
+/**
+ * Multi-window runs: drop candidates already read in an earlier window, so no address is counted twice.
+ * Returns the remaining order and how many were dropped.
+ */
+export function withoutSeen(ordered: readonly string[], seen?: Set<string>): { ordered: string[]; dropped: number } {
+  if (!seen) return { ordered: [...ordered], dropped: 0 };
+  const kept = ordered.filter((k) => !seen.has(k));
+  return { ordered: kept, dropped: ordered.length - kept.length };
+}
+
+/** Record the first `n` candidates of `ordered` (the ones a sampler read) as seen. */
+export function markSeen(seen: Set<string> | undefined, ordered: readonly string[], n: number): void {
+  if (!seen) return;
+  for (const k of ordered.slice(0, n)) seen.add(k);
+}

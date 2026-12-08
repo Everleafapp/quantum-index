@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drawSample, orderBySeed, sampleKey, windowSeed } from "../src/sample.ts";
+import { drawSample, markSeen, orderBySeed, sampleKey, windowSeed, withoutSeen } from "../src/sample.ts";
 
 test("ordering is deterministic and depends on the seed", () => {
   const keys = Array.from({ length: 50 }, (_, i) => `k${i}`);
@@ -28,4 +28,14 @@ test("drawSample stops at the size and counts what it checked", async () => {
   assert.equal(r.checked, 3);
   const all = await drawSample(ordered, 10, async (k) => k);
   assert.equal(all.checked, 5);
+});
+
+test("withoutSeen drops earlier windows' candidates; markSeen records only what was read", () => {
+  const seen = new Set<string>(["b"]);
+  const { ordered, dropped } = withoutSeen(["a", "b", "c", "d"], seen);
+  assert.deepEqual(ordered, ["a", "c", "d"]);
+  assert.equal(dropped, 1);
+  markSeen(seen, ordered, 2);
+  assert.deepEqual([...seen].sort(), ["a", "b", "c"]);
+  assert.deepEqual(withoutSeen(["x"], undefined), { ordered: ["x"], dropped: 0 });
 });

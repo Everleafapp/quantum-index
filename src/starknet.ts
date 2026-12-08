@@ -23,7 +23,7 @@
  * that report SNIP-6 but whose signer none of the getters show (`unknownSigner`), and unread addresses.
  */
 import { Client } from "./rpc.ts";
-import { orderBySeed, windowSeed } from "./sample.ts";
+import { markSeen, orderBySeed, windowSeed, withoutSeen } from "./sample.ts";
 import { CANDIDATE_FACTOR, type StarknetConfig } from "./chains.ts";
 import type { Observation } from "./stats.ts";
 import type { SamplerResult } from "./snapshot.ts";
@@ -146,7 +146,7 @@ export function classifyStarknet(group: string, answers: readonly Answer[]): Obs
   return nonzero(val(src6)) ? "unknownSigner" : "contract";
 }
 
-export async function sampleStarknet(c: StarknetConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void } = {}): Promise<SamplerResult> {
+export async function sampleStarknet(c: StarknetConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void; seen?: Set<string> } = {}): Promise<SamplerResult> {
   const log = o.log ?? (() => {});
   const chainId = await client.call<string>(c.endpoints, "starknet_chainId", []);
   if (BigInt(chainId) !== BigInt(c.chainId)) throw new Error(`${c.name}: endpoint reports chain ${chainId}, expected ${c.chainId}`);
@@ -182,11 +182,11 @@ export async function sampleStarknet(c: StarknetConfig, client: Client, o: { end
   }
   const roles = starknetCandidates(blocks, events);
   const seed = windowSeed(c.id, from, to);
-  const ordered = orderBySeed(seed, roles.keys());
+  const { ordered, dropped } = withoutSeen(orderBySeed(seed, roles.keys()), o.seen);
   log(`${c.id}: ${roles.size} candidates`);
 
   const stateFrom = await client.call<number>(c.endpoints, "starknet_blockNumber", []);
-  const excluded = { contract: 0, unknownSigner: 0, unread: 0 };
+  const excluded: Record<string, number> = { contract: 0, unknownSigner: 0, unread: 0, ...(o.seen ? { earlierWindow: dropped } : {}) };
   const kept: Observation[] = [];
   let checked = 0;
   for (const addr of ordered) {
@@ -201,6 +201,7 @@ export async function sampleStarknet(c: StarknetConfig, client: Client, o: { end
     if (typeof r === "string") excluded[r]++;
     else kept.push(r);
   }
+  markSeen(o.seen, ordered, checked);
   const stateTo = await client.call<number>(c.endpoints, "starknet_blockNumber", []);
   return {
     observations: kept,

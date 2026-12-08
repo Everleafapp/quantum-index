@@ -15,7 +15,7 @@
  * wallets signed in the window.
  */
 import { Client } from "./rpc.ts";
-import { orderBySeed, windowSeed } from "./sample.ts";
+import { markSeen, orderBySeed, windowSeed, withoutSeen } from "./sample.ts";
 import { isOnCurveAddress } from "./ed25519.ts";
 import type { SolanaConfig } from "./chains.ts";
 import type { Observation } from "./stats.ts";
@@ -70,7 +70,7 @@ export function classifySolana(address: string, group: string, a: SolanaAccount 
   return { group, revealed: true, balance: BigInt(a.lamports) };
 }
 
-export async function sampleSolana(c: SolanaConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void } = {}): Promise<SamplerResult> {
+export async function sampleSolana(c: SolanaConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void; seen?: Set<string> } = {}): Promise<SamplerResult> {
   const log = o.log ?? (() => {});
   const tip = o.endBlock ?? (await client.call<number>(c.endpoints, "getSlot", [{ commitment: "finalized" }]));
   const produced = await client.call<number[]>(c.endpoints, "getBlocks", [tip - 40, tip, { commitment: "finalized" }]);
@@ -91,12 +91,12 @@ export async function sampleSolana(c: SolanaConfig, client: Client, o: { endBloc
     );
   }
   const { keys, txs, votes } = solanaCandidates(blocks);
-  const ordered = orderBySeed(seed, keys.keys());
+  const { ordered, dropped } = withoutSeen(orderBySeed(seed, keys.keys()), o.seen);
   log(`${c.id}: ${txs} transactions (${votes} votes skipped), ${keys.size} candidates`);
 
   const stateFrom = await client.call<number>(c.endpoints, "getSlot", [{ commitment: "confirmed" }]);
   const kept: Observation[] = [];
-  const excluded = { pda: 0, programOwned: 0, program: 0, closed: 0, unread: 0 };
+  const excluded: Record<string, number> = { pda: 0, programOwned: 0, program: 0, closed: 0, unread: 0, ...(o.seen ? { earlierWindow: dropped } : {}) };
   let checked = 0;
   for (let pos = 0; pos < ordered.length && kept.length < c.sampleSize; pos += 100) {
     const chunk = ordered.slice(pos, pos + 100);
@@ -121,6 +121,7 @@ export async function sampleSolana(c: SolanaConfig, client: Client, o: { endBloc
       else kept.push(v);
     }
   }
+  markSeen(o.seen, ordered, checked);
   const stateTo = await client.call<number>(c.endpoints, "getSlot", [{ commitment: "confirmed" }]);
   return {
     observations: kept,

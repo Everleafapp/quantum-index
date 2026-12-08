@@ -13,7 +13,7 @@
  * chain is also revealed; this sampler cannot see that, which makes the EVM figures a lower bound.
  */
 import { Client, mapLimit } from "./rpc.ts";
-import { orderBySeed, windowSeed } from "./sample.ts";
+import { markSeen, orderBySeed, windowSeed, withoutSeen } from "./sample.ts";
 import { CANDIDATE_FACTOR, type EvmChainConfig } from "./chains.ts";
 import type { Observation } from "./stats.ts";
 import type { SamplerResult } from "./snapshot.ts";
@@ -78,7 +78,7 @@ export function classifyEvm(group: string, code: string, nonceHex: string, balan
 
 const hex = (n: number) => "0x" + n.toString(16);
 
-export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void } = {}): Promise<SamplerResult> {
+export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void; seen?: Set<string> } = {}): Promise<SamplerResult> {
   const log = o.log ?? (() => {});
   const chainId = Number(BigInt(await client.call<string>(c.endpoints, "eth_chainId", [])));
   if (chainId !== c.chainId) throw new Error(`${c.name}: endpoint reports chain ${chainId}, expected ${c.chainId}`);
@@ -110,11 +110,11 @@ export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock
   }
   const roles = evmCandidates(blocks, logs);
   const seed = windowSeed(c.id, from, to);
-  const ordered = orderBySeed(seed, roles.keys());
+  const { ordered, dropped } = withoutSeen(orderBySeed(seed, roles.keys()), o.seen);
   log(`${c.id}: ${roles.size} candidates`);
 
   const stateFrom = Number(BigInt(await client.call<string>(c.endpoints, "eth_blockNumber", [])));
-  const excluded = { contract: 0, unread: 0 };
+  const excluded: Record<string, number> = { contract: 0, unread: 0, ...(o.seen ? { earlierWindow: dropped } : {}) };
   // Walk the seed order in small chunks (a few reads in flight), stopping once the target size is reached.
   const kept: Observation[] = [];
   let checked = 0;
@@ -140,6 +140,7 @@ export async function sampleEvm(c: EvmChainConfig, client: Client, o: { endBlock
       else kept.push(r);
     }
   }
+  markSeen(o.seen, ordered, checked);
   const stateTo = Number(BigInt(await client.call<string>(c.endpoints, "eth_blockNumber", [])));
   return {
     observations: kept,
