@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "base",
+  "name": "Base",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:25:02.332Z",
+  "window": {
+    "unit": "block",
+    "from": 67219843,
+    "to": 67507880,
+    "blocks": 121
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 67508126,
+    "to": 67513633
+  },
+  "population": 5542,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1230,
+    "excluded": {
+      "contract": 330,
+      "unread": 0,
+      "earlierWindow": 359
+    },
+    "seed": "base:67219843-67219880 base:67363863-67363880 base:67507816-67507880",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 785,
+    "share": 0.872222,
+    "ci95": [
+      0.848818,
+      0.892462
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "722873080794202739699",
+    "revealed": "722872805794202739698",
+    "share": 1,
+    "maxSingleShare": 0.530111
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 656,
+      "revealed": 656,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "688455003787234530196",
+        "revealed": "688455003787234530196",
+        "share": 1,
+        "maxSingleShare": 0.556613
+      }
+    },
+    "receivedOnly": {
+      "size": 244,
+      "revealed": 129,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.528689,
+      "balance": {
+        "total": "34418077006968209503",
+        "revealed": "34417802006968209502",
+        "share": 0.999992,
+        "maxSingleShare": 0.911695
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 67219843,
+      "to": 67219880,
+      "blocks": 38,
+      "seed": "base:67219843-67219880",
+      "population": 1540,
+      "checked": 406,
+      "size": 300,
+      "revealed": 275
+    },
+    {
+      "unit": "block",
+      "from": 67363863,
+      "to": 67363880,
+      "blocks": 18,
+      "seed": "base:67363863-67363880",
+      "population": 2304,
+      "checked": 380,
+      "size": 300,
+      "revealed": 227
+    },
+    {
+      "unit": "block",
+      "from": 67507816,
+      "to": 67507880,
+      "blocks": 65,
+      "seed": "base:67507816-67507880",
+      "population": 1698,
+      "checked": 444,
+      "size": 300,
+      "revealed": 283
+    }
+  ],
+  "requests": {
+    "base-rpc.publicnode.com": 877,
+    "base.drpc.org": 3189,
+    "base.rpc.sentio.xyz": 2
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

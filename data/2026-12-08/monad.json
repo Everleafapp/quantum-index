@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "monad",
+  "name": "Monad",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:15:21.872Z",
+  "window": {
+    "unit": "block",
+    "from": 128680958,
+    "to": 128873557,
+    "blocks": 1800
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 128873832,
+    "to": 128875457
+  },
+  "population": 2617,
+  "sample": {
+    "target": 900,
+    "size": 810,
+    "checked": 1112,
+    "excluded": {
+      "contract": 302,
+      "unread": 0,
+      "earlierWindow": 758
+    },
+    "seed": "monad:128680958-128681557 monad:128776958-128777557 monad:128872958-128873557",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 800,
+    "share": 0.987654,
+    "ci95": [
+      0.977424,
+      0.993281
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "MON",
+    "decimals": 18,
+    "total": "23964090399750688848178358859",
+    "revealed": "50940260596525277616028348",
+    "share": 0.002126,
+    "maxSingleShare": 0.997874
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 736,
+      "revealed": 736,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "18328080146811119032525400",
+        "revealed": "18328080146811119032525400",
+        "share": 1,
+        "maxSingleShare": 0.489279
+      }
+    },
+    "receivedOnly": {
+      "size": 74,
+      "revealed": 64,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.864865,
+      "balance": {
+        "total": "23945762319603877729145833459",
+        "revealed": "32612180449714158583502948",
+        "share": 0.001362,
+        "maxSingleShare": 0.998638
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 128680958,
+      "to": 128681557,
+      "blocks": 600,
+      "seed": "monad:128680958-128681557",
+      "population": 746,
+      "checked": 285,
+      "size": 210,
+      "revealed": 209
+    },
+    {
+      "unit": "block",
+      "from": 128776958,
+      "to": 128777557,
+      "blocks": 600,
+      "seed": "monad:128776958-128777557",
+      "population": 960,
+      "checked": 427,
+      "size": 300,
+      "revealed": 294
+    },
+    {
+      "unit": "block",
+      "from": 128872958,
+      "to": 128873557,
+      "blocks": 600,
+      "seed": "monad:128872958-128873557",
+      "population": 911,
+      "checked": 400,
+      "size": 300,
+      "revealed": 297
+    }
+  ],
+  "requests": {
+    "rpc.monad.xyz": 3497,
+    "rpc3.monad.xyz": 2
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

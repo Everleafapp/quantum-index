@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "bitcoin",
+  "name": "Bitcoin",
+  "family": "bitcoin",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T02:21:45.891Z",
+  "window": {
+    "unit": "block",
+    "from": 979123,
+    "to": 979221,
+    "blocks": 9
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 979223,
+    "to": 979225
+  },
+  "population": 6032,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 900,
+    "excluded": {
+      "unread": 0,
+      "earlierWindow": 14
+    },
+    "seed": "bitcoin:979123-979125 bitcoin:979171-979173 bitcoin:979219-979221",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 663,
+    "share": 0.736667,
+    "ci95": [
+      0.706929,
+      0.764393
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "BTC",
+    "decimals": 8,
+    "total": "3055286273580",
+    "revealed": "3050241662538",
+    "share": 0.998349,
+    "maxSingleShare": 0.834273
+  },
+  "breakdown": {
+    "p2pk": {
+      "size": 0,
+      "revealed": 0,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": null,
+      "balance": {
+        "total": "0",
+        "revealed": "0",
+        "share": null,
+        "maxSingleShare": null
+      }
+    },
+    "p2pkh": {
+      "size": 62,
+      "revealed": 50,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.806452,
+      "balance": {
+        "total": "154588317509",
+        "revealed": "154178033046",
+        "share": 0.997346,
+        "maxSingleShare": 0.962428
+      }
+    },
+    "p2wpkh": {
+      "size": 647,
+      "revealed": 454,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.7017,
+      "balance": {
+        "total": "2818657346569",
+        "revealed": "2814165733584",
+        "share": 0.998406,
+        "maxSingleShare": 0.904311
+      }
+    },
+    "p2sh": {
+      "size": 43,
+      "revealed": 34,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.790698,
+      "balance": {
+        "total": "17667145041",
+        "revealed": "17583677043",
+        "share": 0.995276,
+        "maxSingleShare": 0.903898
+      }
+    },
+    "p2wsh": {
+      "size": 51,
+      "revealed": 28,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.54902,
+      "balance": {
+        "total": "64106355081",
+        "revealed": "64047109485",
+        "share": 0.999076,
+        "maxSingleShare": 0.999073
+      }
+    },
+    "p2tr": {
+      "size": 97,
+      "revealed": 97,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "267109380",
+        "revealed": "267109380",
+        "share": 1,
+        "maxSingleShare": 0.587629
+      }
+    },
+    "other": {
+      "size": 0,
+      "revealed": 0,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": null,
+      "balance": {
+        "total": "0",
+        "revealed": "0",
+        "share": null,
+        "maxSingleShare": null
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 979123,
+      "to": 979125,
+      "blocks": 3,
+      "seed": "bitcoin:979123-979125",
+      "population": 1362,
+      "checked": 300,
+      "size": 300,
+      "revealed": 234
+    },
+    {
+      "unit": "block",
+      "from": 979171,
+      "to": 979173,
+      "blocks": 3,
+      "seed": "bitcoin:979171-979173",
+      "population": 3402,
+      "checked": 300,
+      "size": 300,
+      "revealed": 234
+    },
+    {
+      "unit": "block",
+      "from": 979219,
+      "to": 979221,
+      "blocks": 3,
+      "seed": "bitcoin:979219-979221",
+      "population": 1268,
+      "checked": 300,
+      "size": 300,
+      "revealed": 195
+    }
+  ],
+  "reuse": {
+    "p2pk": {
+      "addresses": 0,
+      "receivedMoreThanOnce": 0,
+      "spentAndStillFunded": 0,
+      "spentAndStillFundedBalance": "0",
+      "balance": "0"
+    },
+    "p2pkh": {
+      "addresses": 62,
+      "receivedMoreThanOnce": 43,
+      "spentAndStillFunded": 18,
+      "spentAndStillFundedBalance": "154178033046",
+      "balance": "154588317509"
+    },
+    "p2wpkh": {
+      "addresses": 647,
+      "receivedMoreThanOnce": 330,
+      "spentAndStillFunded": 211,
+      "spentAndStillFundedBalance": "2814165733584",
+      "balance": "2818657346569"
+    },
+    "p2sh": {
+      "addresses": 43,
+      "receivedMoreThanOnce": 25,
+      "spentAndStillFunded": 12,
+      "spentAndStillFundedBalance": "17583677043",
+      "balance": "17667145041"
+    },
+    "p2wsh": {
+      "addresses": 51,
+      "receivedMoreThanOnce": 9,
+      "spentAndStillFunded": 3,
+      "spentAndStillFundedBalance": "64047109485",
+      "balance": "64106355081"
+    },
+    "p2tr": {
+      "addresses": 97,
+      "receivedMoreThanOnce": 27,
+      "spentAndStillFunded": 21,
+      "spentAndStillFundedBalance": "241879158",
+      "balance": "267109380"
+    },
+    "other": {
+      "addresses": 0,
+      "receivedMoreThanOnce": 0,
+      "spentAndStillFunded": 0,
+      "spentAndStillFundedBalance": "0",
+      "balance": "0"
+    },
+    "all": {
+      "addresses": 900,
+      "receivedMoreThanOnce": 434,
+      "spentAndStillFunded": 265,
+      "spentAndStillFundedBalance": "3050216432316",
+      "balance": "3055286273580"
+    }
+  },
+  "requests": {
+    "blockstream.info": 48,
+    "mempool.space": 1122
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: output addresses of 1193 transactions (48 pages of 25, chosen in seed order) from the window's blocks.",
+    "Revealed: p2pk, p2tr and bare multisig always; p2pkh, p2wpkh, p2sh and p2wsh once the address has spent at least once.",
+    "Balance: confirmed funded minus spent at the time of reading. 'other' is bare multisig.",
+    "Recently active addresses only: dormant coins (most p2pk) are out of reach of this sample; see the public estimates in the README."
+  ]
+}

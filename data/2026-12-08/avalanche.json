@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "avalanche",
+  "name": "Avalanche C-Chain",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:15:10.166Z",
+  "window": {
+    "unit": "block",
+    "from": 102467884,
+    "to": 102525283,
+    "blocks": 1800
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 102525428,
+    "to": 102525912
+  },
+  "population": 3401,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1307,
+    "excluded": {
+      "contract": 407,
+      "unread": 0,
+      "earlierWindow": 574
+    },
+    "seed": "avalanche:102467884-102468483 avalanche:102496284-102496883 avalanche:102524684-102525283",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 784,
+    "share": 0.871111,
+    "ci95": [
+      0.847632,
+      0.891436
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "AVAX",
+    "decimals": 18,
+    "total": "4382340511667469928028940",
+    "revealed": "4381569217786301862190390",
+    "share": 0.999824,
+    "maxSingleShare": 0.185179
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 640,
+      "revealed": 640,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "3250096528634341131935371",
+        "revealed": "3250096528634341131935371",
+        "share": 1,
+        "maxSingleShare": 0.249691
+      }
+    },
+    "receivedOnly": {
+      "size": 260,
+      "revealed": 144,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.553846,
+      "balance": {
+        "total": "1132243983033128796093569",
+        "revealed": "1131472689151960730255019",
+        "share": 0.999319,
+        "maxSingleShare": 0.398252
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 102467884,
+      "to": 102468483,
+      "blocks": 600,
+      "seed": "avalanche:102467884-102468483",
+      "population": 1087,
+      "checked": 434,
+      "size": 300,
+      "revealed": 268
+    },
+    {
+      "unit": "block",
+      "from": 102496284,
+      "to": 102496883,
+      "blocks": 600,
+      "seed": "avalanche:102496284-102496883",
+      "population": 1284,
+      "checked": 393,
+      "size": 300,
+      "revealed": 235
+    },
+    {
+      "unit": "block",
+      "from": 102524684,
+      "to": 102525283,
+      "blocks": 600,
+      "seed": "avalanche:102524684-102525283",
+      "population": 1030,
+      "checked": 480,
+      "size": 300,
+      "revealed": 281
+    }
+  ],
+  "requests": {
+    "api.avax.network": 3354,
+    "avalanche-c-chain-rpc.publicnode.com": 94,
+    "avalanche.drpc.org": 31
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

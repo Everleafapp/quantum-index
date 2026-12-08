@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "megaeth",
+  "name": "MegaETH",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:52:53.877Z",
+  "window": {
+    "unit": "block",
+    "from": 33837947,
+    "to": 33897046,
+    "blocks": 4500
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 33897262,
+    "to": 33897762
+  },
+  "population": 2775,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1037,
+    "excluded": {
+      "contract": 137,
+      "unread": 0,
+      "earlierWindow": 847
+    },
+    "seed": "megaeth:33837947-33839446 megaeth:33866747-33868246 megaeth:33895547-33897046",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 892,
+    "share": 0.991111,
+    "ci95": [
+      0.982558,
+      0.995489
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "77707549760472404535",
+    "revealed": "77698871462429343501",
+    "share": 0.999888,
+    "maxSingleShare": 0.707656
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 888,
+      "revealed": 888,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "76802958436010012602",
+        "revealed": "76802958436010012602",
+        "share": 1,
+        "maxSingleShare": 0.71599
+      }
+    },
+    "receivedOnly": {
+      "size": 12,
+      "revealed": 4,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.333333,
+      "balance": {
+        "total": "904591324462391933",
+        "revealed": "895913026419330899",
+        "share": 0.990406,
+        "maxSingleShare": 0.909238
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 33837947,
+      "to": 33839446,
+      "blocks": 1500,
+      "seed": "megaeth:33837947-33839446",
+      "population": 1112,
+      "checked": 321,
+      "size": 300,
+      "revealed": 296
+    },
+    {
+      "unit": "block",
+      "from": 33866747,
+      "to": 33868246,
+      "blocks": 1500,
+      "seed": "megaeth:33866747-33868246",
+      "population": 1105,
+      "checked": 342,
+      "size": 300,
+      "revealed": 298
+    },
+    {
+      "unit": "block",
+      "from": 33895547,
+      "to": 33897046,
+      "blocks": 1500,
+      "seed": "megaeth:33895547-33897046",
+      "population": 558,
+      "checked": 374,
+      "size": 300,
+      "revealed": 298
+    }
+  ],
+  "requests": {
+    "mainnet.megaeth.com": 5639
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

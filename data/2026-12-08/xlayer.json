@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "xlayer",
+  "name": "X Layer",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:41:11.395Z",
+  "window": {
+    "unit": "block",
+    "from": 77864893,
+    "to": 77922892,
+    "blocks": 1200
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 77923359,
+    "to": 77925035
+  },
+  "population": 5514,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1599,
+    "excluded": {
+      "contract": 699,
+      "unread": 0,
+      "earlierWindow": 415
+    },
+    "seed": "xlayer:77864893-77865292 xlayer:77893693-77894092 xlayer:77922493-77922892",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 534,
+    "share": 0.593333,
+    "ci95": [
+      0.56091,
+      0.624963
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "OKB",
+    "decimals": 18,
+    "total": "31602003936561222235354",
+    "revealed": "31600704770957743738994",
+    "share": 0.999959,
+    "maxSingleShare": 0.540871
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 367,
+      "revealed": 367,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "31576155306501528529811",
+        "revealed": "31576155306501528529811",
+        "share": 1,
+        "maxSingleShare": 0.541314
+      }
+    },
+    "receivedOnly": {
+      "size": 533,
+      "revealed": 167,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.313321,
+      "balance": {
+        "total": "25848630059693705543",
+        "revealed": "24549464456215209183",
+        "share": 0.949739,
+        "maxSingleShare": 0.402054
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 77864893,
+      "to": 77865292,
+      "blocks": 400,
+      "seed": "xlayer:77864893-77865292",
+      "population": 2528,
+      "checked": 808,
+      "size": 300,
+      "revealed": 131
+    },
+    {
+      "unit": "block",
+      "from": 77893693,
+      "to": 77894092,
+      "blocks": 400,
+      "seed": "xlayer:77893693-77894092",
+      "population": 1386,
+      "checked": 414,
+      "size": 300,
+      "revealed": 140
+    },
+    {
+      "unit": "block",
+      "from": 77922493,
+      "to": 77922892,
+      "blocks": 400,
+      "seed": "xlayer:77922493-77922892",
+      "population": 1600,
+      "checked": 377,
+      "size": 300,
+      "revealed": 263
+    }
+  ],
+  "requests": {
+    "rpc.xlayer.tech": 2839,
+    "xlayerrpc.okx.com": 1
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

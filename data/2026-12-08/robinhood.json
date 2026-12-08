@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "robinhood",
+  "name": "Robinhood Chain",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:11:36.416Z",
+  "window": {
+    "unit": "block",
+    "from": 132124521,
+    "to": 132688795,
+    "blocks": 797
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 132689192,
+    "to": 132692134
+  },
+  "population": 4841,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1160,
+    "excluded": {
+      "contract": 260,
+      "unread": 0,
+      "earlierWindow": 281
+    },
+    "seed": "robinhood:132124521-132124795 robinhood:132406485-132406795 robinhood:132688585-132688795",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 864,
+    "share": 0.96,
+    "ci95": [
+      0.945121,
+      0.970969
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "ETH",
+    "decimals": 18,
+    "total": "384193890234343283682",
+    "revealed": "383473811000005378917",
+    "share": 0.998126,
+    "maxSingleShare": 0.620045
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 706,
+      "revealed": 706,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "123317868429887821208",
+        "revealed": "123317868429887821208",
+        "share": 1,
+        "maxSingleShare": 0.255435
+      }
+    },
+    "receivedOnly": {
+      "size": 194,
+      "revealed": 158,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.814433,
+      "balance": {
+        "total": "260876021804455462474",
+        "revealed": "260155942570117557709",
+        "share": 0.99724,
+        "maxSingleShare": 0.913144
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 132124521,
+      "to": 132124795,
+      "blocks": 275,
+      "seed": "robinhood:132124521-132124795",
+      "population": 1436,
+      "checked": 378,
+      "size": 300,
+      "revealed": 285
+    },
+    {
+      "unit": "block",
+      "from": 132406485,
+      "to": 132406795,
+      "blocks": 311,
+      "seed": "robinhood:132406485-132406795",
+      "population": 1426,
+      "checked": 411,
+      "size": 300,
+      "revealed": 293
+    },
+    {
+      "unit": "block",
+      "from": 132688585,
+      "to": 132688795,
+      "blocks": 211,
+      "seed": "robinhood:132688585-132688795",
+      "population": 1979,
+      "checked": 371,
+      "size": 300,
+      "revealed": 286
+    }
+  ],
+  "requests": {
+    "rpc.mainnet.chain.robinhood.com": 2193
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

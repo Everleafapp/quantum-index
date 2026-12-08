@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "elysium",
+  "name": "Elysium",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:28:22.335Z",
+  "window": {
+    "unit": "block",
+    "from": 19162688,
+    "to": 19682187,
+    "blocks": 3835
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 19686871,
+    "to": 19695270
+  },
+  "population": 4217,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1078,
+    "excluded": {
+      "contract": 178,
+      "unread": 0,
+      "earlierWindow": 296
+    },
+    "seed": "elysium:19162688-19164187 elysium:19422353-19423187 elysium:19680688-19682187",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 885,
+    "share": 0.983333,
+    "ci95": [
+      0.972684,
+      0.989874
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "HYPE",
+    "decimals": 18,
+    "total": "2930258177468387736569",
+    "revealed": "2920385012303508991601",
+    "share": 0.996631,
+    "maxSingleShare": 0.320484
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 739,
+      "revealed": 739,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "2411146103392457428269",
+        "revealed": "2411146103392457428269",
+        "share": 1,
+        "maxSingleShare": 0.389483
+      }
+    },
+    "receivedOnly": {
+      "size": 161,
+      "revealed": 146,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.906832,
+      "balance": {
+        "total": "519112074075930308300",
+        "revealed": "509238908911051563332",
+        "share": 0.980981,
+        "maxSingleShare": 0.414248
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 19162688,
+      "to": 19164187,
+      "blocks": 1500,
+      "seed": "elysium:19162688-19164187",
+      "population": 1449,
+      "checked": 354,
+      "size": 300,
+      "revealed": 293
+    },
+    {
+      "unit": "block",
+      "from": 19422353,
+      "to": 19423187,
+      "blocks": 835,
+      "seed": "elysium:19422353-19423187",
+      "population": 1297,
+      "checked": 352,
+      "size": 300,
+      "revealed": 300
+    },
+    {
+      "unit": "block",
+      "from": 19680688,
+      "to": 19682187,
+      "blocks": 1500,
+      "seed": "elysium:19680688-19682187",
+      "population": 1471,
+      "checked": 372,
+      "size": 300,
+      "revealed": 292
+    }
+  ],
+  "requests": {
+    "elysium-rpc.publicnode.com": 10,
+    "rpc.elysium.kinetiq.xyz": 5002
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}

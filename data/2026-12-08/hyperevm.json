@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "method": "1.3.0",
+  "chain": "hyperevm",
+  "name": "HyperEVM",
+  "family": "evm",
+  "date": "2026-12-08",
+  "collectedAt": "2026-12-08T01:21:08.373Z",
+  "window": {
+    "unit": "block",
+    "from": 53249318,
+    "to": 53308717,
+    "blocks": 2065
+  },
+  "stateRead": {
+    "unit": "block",
+    "from": 53309007,
+    "to": 53309674
+  },
+  "population": 4568,
+  "sample": {
+    "target": 900,
+    "size": 900,
+    "checked": 1463,
+    "excluded": {
+      "contract": 563,
+      "unread": 0,
+      "earlierWindow": 761
+    },
+    "seed": "hyperevm:53249318-53250117 hyperevm:53278953-53279417 hyperevm:53307918-53308717",
+    "order": "sha256(seed:address)"
+  },
+  "revealed": {
+    "count": 839,
+    "share": 0.932222,
+    "ci95": [
+      0.913895,
+      0.946875
+    ],
+    "withBackup": {
+      "checked": 0,
+      "count": 0,
+      "share": null
+    }
+  },
+  "balance": {
+    "symbol": "HYPE",
+    "decimals": 18,
+    "total": "1310716310681708921810488",
+    "revealed": "977385702978954612689988",
+    "share": 0.745688,
+    "maxSingleShare": 0.250974
+  },
+  "breakdown": {
+    "sentInWindow": {
+      "size": 768,
+      "revealed": 768,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 1,
+      "balance": {
+        "total": "754215130061943375945908",
+        "revealed": "754215130061943375945908",
+        "share": 1,
+        "maxSingleShare": 0.267436
+      }
+    },
+    "receivedOnly": {
+      "size": 132,
+      "revealed": 71,
+      "revealedWithBackup": {
+        "checked": 0,
+        "count": 0,
+        "share": null
+      },
+      "revealedShare": 0.537879,
+      "balance": {
+        "total": "556501180619765545864580",
+        "revealed": "223170572917011236744080",
+        "share": 0.401024,
+        "maxSingleShare": 0.591114
+      }
+    }
+  },
+  "windows": [
+    {
+      "unit": "block",
+      "from": 53249318,
+      "to": 53250117,
+      "blocks": 800,
+      "seed": "hyperevm:53249318-53250117",
+      "population": 1450,
+      "checked": 441,
+      "size": 300,
+      "revealed": 274
+    },
+    {
+      "unit": "block",
+      "from": 53278953,
+      "to": 53279417,
+      "blocks": 465,
+      "seed": "hyperevm:53278953-53279417",
+      "population": 1667,
+      "checked": 515,
+      "size": 300,
+      "revealed": 281
+    },
+    {
+      "unit": "block",
+      "from": 53307918,
+      "to": 53308717,
+      "blocks": 800,
+      "seed": "hyperevm:53307918-53308717",
+      "population": 1451,
+      "checked": 507,
+      "size": 300,
+      "revealed": 284
+    }
+  ],
+  "requests": {
+    "hyperliquid-rpc.publicnode.com": 971,
+    "rpc.hyperliquid.xyz": 3582
+  },
+  "notes": [
+    "Drawn from 3 separate windows (see \"windows\"); \"window\" spans the first block of the oldest to the last of the newest, and \"window.blocks\" counts only the blocks actually read.",
+    "Candidates: senders and recipients of ordinary transactions and recipients of token Transfer events in the window; contracts excluded.",
+    "Revealed: nonce > 0 on this chain or an EIP-7702 delegation. Sends on other EVM chains are not checked, so this is a lower bound.",
+    "sentInWindow addresses are revealed by definition; receivedOnly is the informative group.",
+    "Native coin only; token balances are not counted."
+  ]
+}
