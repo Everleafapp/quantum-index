@@ -9,7 +9,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHAINS, chainConfig, type ChainConfig } from "./chains.ts";
 import { Client } from "./rpc.ts";
-import { toSnapshot, type SamplerResult } from "./snapshot.ts";
+import { mergeWindows, toSnapshot, type SamplerResult } from "./snapshot.ts";
 import { sampleEvm } from "./evm.ts";
 import { sampleBitcoin } from "./bitcoin.ts";
 import { sampleSolana } from "./solana.ts";
@@ -20,12 +20,19 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export async function runChain(c: ChainConfig, log: (s: string) => void): Promise<ReturnType<typeof toSnapshot>> {
   const client = new Client({ minIntervalMs: c.minIntervalMs });
-  let r: SamplerResult;
-  if (c.family === "evm") r = await sampleEvm(c, client, { log });
-  else if (c.family === "bitcoin") r = await sampleBitcoin(c, client, { log });
-  else if (c.family === "starknet") r = await sampleStarknet(c, client, { log });
-  else r = await sampleSolana(c, client, { log });
-  return toSnapshot(c, r, client.requestLog(), new Date());
+  const seen = new Set<string>();
+  const one = (endBlock: number | undefined): Promise<SamplerResult> => {
+    const o = { log, seen, endBlock };
+    if (c.family === "evm") return sampleEvm(c, client, o);
+    if (c.family === "bitcoin") return sampleBitcoin(c, client, o);
+    if (c.family === "starknet") return sampleStarknet(c, client, o);
+    return sampleSolana(c, client, o);
+  };
+  // Newest window first; the older ones end a fixed number of blocks before it.
+  const parts: SamplerResult[] = [await one(undefined)];
+  const newest = parts[0].window.to;
+  for (let k = 1; k < c.windows; k++) parts.push(await one(newest - k * c.windowGap));
+  return toSnapshot(c, mergeWindows(parts), client.requestLog(), new Date());
 }
 
 function arg(name: string): string | undefined {
