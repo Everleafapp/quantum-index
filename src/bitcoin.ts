@@ -12,7 +12,7 @@
  */
 import { createHash } from "node:crypto";
 import { Client } from "./rpc.ts";
-import { orderBySeed, windowSeed } from "./sample.ts";
+import { markSeen, orderBySeed, windowSeed, withoutSeen } from "./sample.ts";
 import type { BitcoinConfig } from "./chains.ts";
 import type { Observation } from "./stats.ts";
 import type { SamplerResult } from "./snapshot.ts";
@@ -87,13 +87,67 @@ export function classifyBitcoin(type: BtcType, a: EsploraAddress): Observation {
   return { group: type, revealed: ALWAYS_REVEALED.has(type) || s.spent_txo_count > 0, balance: balance < 0n ? 0n : balance };
 }
 
+/**
+ * Address reuse, per address type (method 1.3.0). Counts over the sampled addresses only:
+ *   receivedMoreThanOnce  more than one output has ever paid this address (funded_txo_count > 1)
+ *   spentAndStillFunded   the address has spent (so a hash-type address has shown its key) and still holds coins:
+ *                         reuse after the key became public, the case that matters for quantum exposure
+ */
+export interface ReuseCounts {
+  addresses: number;
+  receivedMoreThanOnce: number;
+  spentAndStillFunded: number;
+  /** Satoshis held by the spentAndStillFunded addresses, decimal string. */
+  spentAndStillFundedBalance: string;
+  /** Satoshis held by all sampled addresses of this type, decimal string. */
+  balance: string;
+}
+export type ReuseStats = Record<BtcType | "all", ReuseCounts>;
+
+export function emptyReuse(): ReuseStats {
+  const z = (): ReuseCounts => ({ addresses: 0, receivedMoreThanOnce: 0, spentAndStillFunded: 0, spentAndStillFundedBalance: "0", balance: "0" });
+  return Object.fromEntries([...BTC_TYPES, "all"].map((t) => [t, z()])) as ReuseStats;
+}
+
+/** Add one address to the reuse counts (its own type and "all"). */
+export function addReuse(r: ReuseStats, type: BtcType, a: EsploraAddress): void {
+  const s = a.chain_stats;
+  let bal = BigInt(s.funded_txo_sum) - BigInt(s.spent_txo_sum);
+  if (bal < 0n) bal = 0n;
+  for (const k of [type, "all"] as const) {
+    const c = r[k];
+    c.addresses++;
+    if (s.funded_txo_count > 1) c.receivedMoreThanOnce++;
+    if (s.spent_txo_count > 0 && bal > 0n) {
+      c.spentAndStillFunded++;
+      c.spentAndStillFundedBalance = (BigInt(c.spentAndStillFundedBalance) + bal).toString();
+    }
+    c.balance = (BigInt(c.balance) + bal).toString();
+  }
+}
+
+/** Sum two sets of reuse counts (multi-window runs). */
+export function mergeReuse(a: ReuseStats, b: ReuseStats): ReuseStats {
+  const out = emptyReuse();
+  for (const k of Object.keys(out) as (keyof ReuseStats)[]) {
+    out[k] = {
+      addresses: a[k].addresses + b[k].addresses,
+      receivedMoreThanOnce: a[k].receivedMoreThanOnce + b[k].receivedMoreThanOnce,
+      spentAndStillFunded: a[k].spentAndStillFunded + b[k].spentAndStillFunded,
+      spentAndStillFundedBalance: (BigInt(a[k].spentAndStillFundedBalance) + BigInt(b[k].spentAndStillFundedBalance)).toString(),
+      balance: (BigInt(a[k].balance) + BigInt(b[k].balance)).toString(),
+    };
+  }
+  return out;
+}
+
 /** Which page starts (multiples of 25) to read from a block, in seed order. */
 export function pageStarts(seed: string, txCount: number, pages: number): number[] {
   const all = Array.from({ length: Math.ceil(txCount / 25) }, (_, i) => String(i * 25));
   return orderBySeed(seed, all).slice(0, pages).map(Number).sort((a, b) => a - b);
 }
 
-export async function sampleBitcoin(c: BitcoinConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void } = {}): Promise<SamplerResult> {
+export async function sampleBitcoin(c: BitcoinConfig, client: Client, o: { endBlock?: number; log?: (s: string) => void; seen?: Set<string> } = {}): Promise<SamplerResult> {
   const log = o.log ?? (() => {});
   const tip = await client.get<number>(c.endpoints, "/blocks/tip/height");
   const to = o.endBlock ?? tip - c.confirmations;
@@ -114,24 +168,28 @@ export async function sampleBitcoin(c: BitcoinConfig, client: Client, o: { endBl
     }
   }
   const cands = btcCandidates(txs);
-  const ordered = orderBySeed(seed, cands.keys());
+  const { ordered, dropped } = withoutSeen(orderBySeed(seed, cands.keys()), o.seen);
   log(`${c.id}: ${txs.length} transactions, ${cands.size} candidates`);
 
   const stateFrom = await client.get<number>(c.endpoints, "/blocks/tip/height");
   const kept: Observation[] = [];
-  const excluded = { unread: 0 };
+  const reuse = emptyReuse();
+  const excluded: Record<string, number> = { unread: 0, ...(o.seen ? { earlierWindow: dropped } : {}) };
   let checked = 0;
   for (const key of ordered) {
     if (kept.length >= c.sampleSize) break;
     checked++;
     const { type, path } = cands.get(key)!;
     try {
-      kept.push(classifyBitcoin(type, await client.get<EsploraAddress>(c.endpoints, path)));
+      const a = await client.get<EsploraAddress>(c.endpoints, path);
+      kept.push(classifyBitcoin(type, a));
+      addReuse(reuse, type, a);
     } catch {
       excluded.unread++;
     }
     if (checked % 50 === 0) log(`${c.id}: ${checked} read`);
   }
+  markSeen(o.seen, ordered, checked);
   const stateTo = await client.get<number>(c.endpoints, "/blocks/tip/height");
   return {
     observations: kept,
@@ -142,6 +200,7 @@ export async function sampleBitcoin(c: BitcoinConfig, client: Client, o: { endBl
     checked,
     excluded,
     seed,
+    reuse,
     notes: [
       `Candidates: output addresses of ${txs.length} transactions (${pagesRead} pages of 25, chosen in seed order) from the window's blocks.`,
       "Revealed: p2pk, p2tr and bare multisig always; p2pkh, p2wpkh, p2sh and p2wsh once the address has spent at least once.",
