@@ -7,193 +7,385 @@
       "chain": "bitcoin",
       "name": "Bitcoin",
       "family": "bitcoin",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/bitcoin.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/bitcoin.json",
       "window": {
         "unit": "block",
-        "from": 979024,
-        "to": 979026,
-        "blocks": 3
+        "from": 979123,
+        "to": 979221,
+        "blocks": 9
       },
-      "population": 646,
-      "sampleSize": 300,
-      "revealedShare": 0.63,
+      "population": 6032,
+      "sampleSize": 900,
+      "revealedShare": 0.736667,
       "ci95": [
-        0.574044,
-        0.682669
+        0.706929,
+        0.764393
       ],
       "balanceSymbol": "BTC",
-      "balanceShare": 0.999669,
-      "maxSingleShare": 0.986939
+      "balanceShare": 0.998349,
+      "maxSingleShare": 0.834273
     },
     {
       "chain": "ethereum",
       "name": "Ethereum",
       "family": "evm",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/ethereum.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/ethereum.json",
       "window": {
         "unit": "block",
-        "from": 26572177,
-        "to": 26572181,
-        "blocks": 5
+        "from": 26577298,
+        "to": 26582102,
+        "blocks": 15
       },
-      "population": 2003,
-      "sampleSize": 300,
-      "revealedShare": 0.92,
+      "population": 8740,
+      "sampleSize": 900,
+      "revealedShare": 0.847778,
       "ci95": [
-        0.883726,
-        0.945654
+        0.822833,
+        0.869766
       ],
       "balanceSymbol": "ETH",
-      "balanceShare": 0.999943,
-      "maxSingleShare": 0.362138
+      "balanceShare": 0.824459,
+      "maxSingleShare": 0.17543
     },
     {
       "chain": "base",
       "name": "Base",
       "family": "evm",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/base.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/base.json",
       "window": {
         "unit": "block",
-        "from": 66911000,
-        "to": 66911057,
-        "blocks": 58
+        "from": 67219843,
+        "to": 67507880,
+        "blocks": 121
       },
-      "population": 2520,
-      "sampleSize": 300,
-      "revealedShare": 0.91,
+      "population": 5542,
+      "sampleSize": 900,
+      "revealedShare": 0.872222,
       "ci95": [
-        0.872222,
-        0.93741
+        0.848818,
+        0.892462
       ],
       "balanceSymbol": "ETH",
       "balanceShare": 1,
-      "maxSingleShare": 0.349312
+      "maxSingleShare": 0.530111
     },
     {
       "chain": "arbitrum",
       "name": "Arbitrum One",
       "family": "evm",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/arbitrum.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/arbitrum.json",
       "window": {
         "unit": "block",
-        "from": 530828139,
-        "to": 530828454,
-        "blocks": 316
+        "from": 531057354,
+        "to": 531271696,
+        "blocks": 1143
       },
-      "population": 1769,
-      "sampleSize": 300,
-      "revealedShare": 0.956667,
+      "population": 5699,
+      "sampleSize": 900,
+      "revealedShare": 0.915556,
       "ci95": [
-        0.927282,
-        0.974504
+        0.895576,
+        0.932003
       ],
       "balanceSymbol": "ETH",
-      "balanceShare": 0.999873,
-      "maxSingleShare": 0.931622
+      "balanceShare": 0.99827,
+      "maxSingleShare": 0.228742
     },
     {
       "chain": "bsc",
       "name": "BNB Chain",
       "family": "evm",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/bsc.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/bsc.json",
       "window": {
         "unit": "block",
-        "from": 137790627,
-        "to": 137790640,
-        "blocks": 14
+        "from": 137927777,
+        "to": 138055787,
+        "blocks": 42
       },
-      "population": 2098,
-      "sampleSize": 300,
-      "revealedShare": 0.973333,
+      "population": 11912,
+      "sampleSize": 900,
+      "revealedShare": 0.664444,
       "ci95": [
-        0.94827,
-        0.986427
+        0.632954,
+        0.694537
       ],
       "balanceSymbol": "BNB",
-      "balanceShare": 0.999866,
-      "maxSingleShare": 0.304715
+      "balanceShare": 0.000204,
+      "maxSingleShare": 0.999796
     },
     {
       "chain": "avalanche",
       "name": "Avalanche C-Chain",
       "family": "evm",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/avalanche.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/avalanche.json",
       "window": {
         "unit": "block",
-        "from": 102397696,
-        "to": 102398295,
-        "blocks": 600
+        "from": 102467884,
+        "to": 102525283,
+        "blocks": 1800
       },
-      "population": 1110,
-      "sampleSize": 300,
-      "revealedShare": 0.91,
+      "population": 3401,
+      "sampleSize": 900,
+      "revealedShare": 0.871111,
       "ci95": [
-        0.872222,
-        0.93741
+        0.847632,
+        0.891436
       ],
       "balanceSymbol": "AVAX",
-      "balanceShare": 0.99999,
-      "maxSingleShare": 0.283852
+      "balanceShare": 0.999824,
+      "maxSingleShare": 0.185179
+    },
+    {
+      "chain": "elysium",
+      "name": "Elysium",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/elysium.json",
+      "window": {
+        "unit": "block",
+        "from": 19162688,
+        "to": 19682187,
+        "blocks": 3835
+      },
+      "population": 4217,
+      "sampleSize": 900,
+      "revealedShare": 0.983333,
+      "ci95": [
+        0.972684,
+        0.989874
+      ],
+      "balanceSymbol": "HYPE",
+      "balanceShare": 0.996631,
+      "maxSingleShare": 0.320484
+    },
+    {
+      "chain": "hyperevm",
+      "name": "HyperEVM",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/hyperevm.json",
+      "window": {
+        "unit": "block",
+        "from": 53249318,
+        "to": 53308717,
+        "blocks": 2065
+      },
+      "population": 4568,
+      "sampleSize": 900,
+      "revealedShare": 0.932222,
+      "ci95": [
+        0.913895,
+        0.946875
+      ],
+      "balanceSymbol": "HYPE",
+      "balanceShare": 0.745688,
+      "maxSingleShare": 0.250974
+    },
+    {
+      "chain": "robinhood",
+      "name": "Robinhood Chain",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/robinhood.json",
+      "window": {
+        "unit": "block",
+        "from": 132124521,
+        "to": 132688795,
+        "blocks": 797
+      },
+      "population": 4841,
+      "sampleSize": 900,
+      "revealedShare": 0.96,
+      "ci95": [
+        0.945121,
+        0.970969
+      ],
+      "balanceSymbol": "ETH",
+      "balanceShare": 0.998126,
+      "maxSingleShare": 0.620045
+    },
+    {
+      "chain": "megaeth",
+      "name": "MegaETH",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/megaeth.json",
+      "window": {
+        "unit": "block",
+        "from": 33837947,
+        "to": 33897046,
+        "blocks": 4500
+      },
+      "population": 2775,
+      "sampleSize": 900,
+      "revealedShare": 0.991111,
+      "ci95": [
+        0.982558,
+        0.995489
+      ],
+      "balanceSymbol": "ETH",
+      "balanceShare": 0.999888,
+      "maxSingleShare": 0.707656
+    },
+    {
+      "chain": "arc",
+      "name": "Arc",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/arc.json",
+      "window": {
+        "unit": "block",
+        "from": 35091078,
+        "to": 35206877,
+        "blocks": 6000
+      },
+      "population": 7750,
+      "sampleSize": 900,
+      "revealedShare": 0.658889,
+      "ci95": [
+        0.627299,
+        0.689128
+      ],
+      "balanceSymbol": "USDC",
+      "balanceShare": 0.998625,
+      "maxSingleShare": 0.6172
+    },
+    {
+      "chain": "monad",
+      "name": "Monad",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/monad.json",
+      "window": {
+        "unit": "block",
+        "from": 128680958,
+        "to": 128873557,
+        "blocks": 1800
+      },
+      "population": 2617,
+      "sampleSize": 810,
+      "revealedShare": 0.987654,
+      "ci95": [
+        0.977424,
+        0.993281
+      ],
+      "balanceSymbol": "MON",
+      "balanceShare": 0.002126,
+      "maxSingleShare": 0.997874
+    },
+    {
+      "chain": "xlayer",
+      "name": "X Layer",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/xlayer.json",
+      "window": {
+        "unit": "block",
+        "from": 77864893,
+        "to": 77922892,
+        "blocks": 1200
+      },
+      "population": 5514,
+      "sampleSize": 900,
+      "revealedShare": 0.593333,
+      "ci95": [
+        0.56091,
+        0.624963
+      ],
+      "balanceSymbol": "OKB",
+      "balanceShare": 0.999959,
+      "maxSingleShare": 0.540871
+    },
+    {
+      "chain": "stable",
+      "name": "Stable",
+      "family": "evm",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/stable.json",
+      "window": {
+        "unit": "block",
+        "from": 49659130,
+        "to": 49743729,
+        "blocks": 6000
+      },
+      "population": 285,
+      "sampleSize": 179,
+      "revealedShare": 0.960894,
+      "ci95": [
+        0.92149,
+        0.98093
+      ],
+      "balanceSymbol": "USDT0",
+      "balanceShare": 0.865733,
+      "maxSingleShare": 0.412561
     },
     {
       "chain": "solana",
       "name": "Solana",
       "family": "solana",
-      "date": "2026-12-06",
-      "method": "1.0.0",
-      "file": "data/2026-12-06/solana.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/solana.json",
       "window": {
         "unit": "slot",
-        "from": 478240099,
-        "to": 478240108,
-        "blocks": 10
+        "from": 478531957,
+        "to": 478799966,
+        "blocks": 30
       },
-      "population": 5817,
-      "sampleSize": 400,
+      "population": 18271,
+      "sampleSize": 1200,
       "revealedShare": 1,
       "ci95": [
-        0.990487,
+        0.996809,
         1
       ],
       "balanceSymbol": "SOL",
       "balanceShare": 1,
-      "maxSingleShare": 0.607491
+      "maxSingleShare": 0.498577
     },
     {
       "chain": "starknet",
       "name": "Starknet",
       "family": "starknet",
-      "date": "2026-12-07",
-      "method": "1.1.0",
-      "file": "data/2026-12-07/starknet.json",
+      "date": "2026-12-08",
+      "method": "1.3.0",
+      "file": "data/2026-12-08/starknet.json",
       "window": {
         "unit": "block",
-        "from": 19120362,
-        "to": 19120661,
-        "blocks": 300
+        "from": 19124774,
+        "to": 19159873,
+        "blocks": 2700
       },
-      "population": 564,
-      "sampleSize": 300,
-      "revealedShare": 0.913333,
+      "population": 1777,
+      "sampleSize": 746,
+      "revealedShare": 0.989276,
       "ci95": [
-        0.876043,
-        0.940172
+        0.978983,
+        0.994556
       ],
       "balanceSymbol": "STRK",
-      "balanceShare": 0.98662,
-      "maxSingleShare": 0.459119
+      "balanceShare": 0.999993,
+      "maxSingleShare": 0.458283
     }
   ]
 }
