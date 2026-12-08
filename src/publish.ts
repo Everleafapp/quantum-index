@@ -150,19 +150,71 @@ function quietCell(s: ChainSnapshot): string {
   return g.size ? `${pct(g.revealedShare)} of ${g.size}` : "none sampled";
 }
 
-function windowText(w: ChainSnapshot["window"]): string {
+function windowText(w: ChainSnapshot["window"], windows?: ChainSnapshot["windows"]): string {
+  if (windows && windows.length > 1) return `${windows.length} windows, ${w.unit}s ${w.from}–${w.to}`;
   return w.from === w.to ? `${w.unit} ${w.from}` : `${w.unit}s ${w.from}–${w.to}`;
 }
 
-export function readmeTables(all: readonly ChainSnapshot[]): { main: string; bitcoin: string } {
+const share = (num: bigint | number, den: bigint | number): number | null => {
+  const d = BigInt(den);
+  return d === 0n ? null : Number((BigInt(num) * 1_000_000n) / d) / 1e6;
+};
+
+/** The Bitcoin address-reuse table (method 1.3.0 snapshots only). */
+export function reuseTable(btc: ChainSnapshot | undefined): string {
+  if (!btc?.reuse) return "_No Bitcoin snapshot with reuse counts yet (method 1.3.0 or later)._";
+  const r = btc.reuse;
+  const rows = [...BTC_TYPES, "all" as const].map((t) => {
+    const c = r[t];
+    const name = t === "all" ? "**all**" : t;
+    if (!c.addresses) return `| ${name} | 0 | n/a | n/a | n/a |`;
+    return `| ${name} | ${c.addresses} | ${c.receivedMoreThanOnce} (${pct(share(c.receivedMoreThanOnce, c.addresses))}) | ${c.spentAndStillFunded} (${pct(share(c.spentAndStillFunded, c.addresses))}) | ${pct(share(BigInt(c.spentAndStillFundedBalance), BigInt(c.balance)))} |`;
+  });
+  const w = btc.windows?.length ?? 1;
+  return [
+    "| Address type | Sampled | Paid more than once | Spent and still funded | Share of the type's BTC at those addresses |",
+    "|---|---:|---:|---:|---:|",
+    ...rows,
+    "",
+    `**A sample, not a census.** ${btc.sample.size} output addresses from ${w} window${w > 1 ? "s" : ""} of recent blocks (${btc.window.from}–${btc.window.to}), ${btc.date}, method ${btc.method}. ` +
+      "Each address counted once. \"Paid more than once\": more than one output has ever paid it. \"Spent and still funded\": it has spent at least once and still holds coins, " +
+      "so for p2pkh, p2wpkh, p2sh and p2wsh the key or script is public while coins remain. See [docs/METHOD.md](docs/METHOD.md#bitcoin-address-reuse).",
+  ].join("\n");
+}
+
+/** Below this share of the target a row is marked as a small sample. */
+export const SMALL_SAMPLE = 0.9;
+/** Above this, one address dominates the balance share and the table says so. */
+export const DOMINANT_HOLDER = 0.9;
+
+export function sampleCell(s: ChainSnapshot): string {
+  return s.sample.size < SMALL_SAMPLE * s.sample.target ? `${s.sample.size} of ${s.sample.target} (small sample)` : String(s.sample.size);
+}
+
+/** Plain-language notes under the table: small samples, and balance shares dominated by one address (never named). */
+export function tableNotes(latest: readonly ChainSnapshot[]): string[] {
+  const notes: string[] = [];
+  const small = latest.filter((s) => s.sample.size < SMALL_SAMPLE * s.sample.target);
+  if (small.length) {
+    notes.push("", `**Small samples:** ${small.map((s) => `${s.name} ${s.sample.size} of ${s.sample.target}`).join(", ")}. The windows held fewer key-controlled addresses than the target; the intervals are wider and the shares less stable.`);
+  }
+  const dom = latest.filter((s) => (s.balance.maxSingleShare ?? 0) > DOMINANT_HOLDER);
+  if (dom.length) {
+    notes.push("", `**One holder dominates the balance share:** ${dom.map((s) => `${s.name} (${pct(s.balance.maxSingleShare)} of the sampled ${s.balance.symbol})`).join(", ")}. In these rows one address holds most of the sample's coin, so the value-weighted figure mostly describes that one address; the address share is the steadier number. No address is named here or in the data.`);
+  }
+  return notes;
+}
+
+export function readmeTables(all: readonly ChainSnapshot[]): { main: string; bitcoin: string; reuse: string } {
   const latest = latestOf(all);
   const main = [
     "| Chain | Date | Window | Sample | Addresses with a revealed key (95% CI) | Of those that did not send in the window | Native balance behind revealed keys | Largest single address |",
     "|---|---|---|---:|---:|---:|---:|---:|",
     ...latest.map((s) => {
       const ci = s.revealed.ci95 ? ` (${pct(s.revealed.ci95[0])}–${pct(s.revealed.ci95[1])})` : "";
-      return `| [${s.name}](data/${s.date}/${s.chain}.json) | ${s.date} | ${windowText(s.window)} | ${s.sample.size} | ${pct(s.revealed.share)}${ci} | ${quietCell(s)} | ${pct(s.balance.share)} of ${s.balance.symbol} | ${pct(s.balance.maxSingleShare)} |`;
+      return `| [${s.name}](data/${s.date}/${s.chain}.json) | ${s.date} | ${windowText(s.window, s.windows)} | ${sampleCell(s)} | ${pct(s.revealed.share)}${ci} | ${quietCell(s)} | ${pct(s.balance.share)} of ${s.balance.symbol} | ${pct(s.balance.maxSingleShare)} |`;
     }),
+    ...tableNotes(latest),
   ].join("\n");
 
   const btc = latest.find((s) => s.chain === "bitcoin");
@@ -177,10 +229,10 @@ export function readmeTables(all: readonly ChainSnapshot[]): { main: string; bit
           return `| ${t} | ${g.size} | ${g.size ? `${g.revealed} (${pct(g.revealedShare)})` : "n/a"} | ${pct(ofTotal)} | ${pct(g.balance.share)} |`;
         }),
         "",
-        `Bitcoin sample of ${btc.date}, blocks ${btc.window.from}–${btc.window.to}. \`other\` is bare multisig.`,
+        `Bitcoin sample of ${btc.date}, ${windowText(btc.window, btc.windows)}. \`other\` is bare multisig.`,
       ].join("\n")
     : "_No Bitcoin snapshot yet._";
-  return { main, bitcoin };
+  return { main, bitcoin, reuse: reuseTable(btc) };
 }
 
 /** Replace the text between `<!-- name:start -->` and `<!-- name:end -->`. */
@@ -207,6 +259,7 @@ export function rebuild(root: string): string[] {
     let doc = readFileSync(readme, "utf8");
     doc = replaceBlock(doc, "index", t.main);
     doc = replaceBlock(doc, "bitcoin-types", t.bitcoin);
+    if (doc.includes("<!-- bitcoin-reuse:start -->")) doc = replaceBlock(doc, "bitcoin-reuse", t.reuse);
     writeFileSync(readme, doc);
     written.push(readme);
   }
