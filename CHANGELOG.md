@@ -3,7 +3,20 @@
 Method versions are listed with the data they apply to. Code changes that do not change the numbers are listed
 without a method bump.
 
-## Unreleased, method 1.2.0
+## 0.2.0 (2026-12-08), method 1.3.0
+
+- Three windows per snapshot, about 8 hours apart (`windows`, `windowGap` in `src/chains.ts`), 300 addresses per
+  window (Solana 400), so 900 (1,200) per chain. An address is counted once per snapshot; repeats are excluded as
+  `earlierWindow`. Each file lists its windows with their own counts.
+- Eight more EVM chains, read-only over public endpoints: Elysium, HyperEVM, Robinhood Chain, MegaETH, Arc, Monad,
+  X Layer and Stable.
+- Window caps where a first run on 2026-12-08 found too few candidates: Starknet 300 to 900 blocks; MegaETH set to
+  1,500; Bitcoin reads 16 pages of 25 transactions per block instead of 8.
+- Bitcoin address reuse: per type, addresses paid more than once and addresses that have spent and still hold
+  coins, over the sampled addresses only (`reuse`, a README table, METHOD.md "Bitcoin address reuse").
+- Snapshot of 2026-12-08 for all 16 chains. Files from method 1.2.0 and earlier are unchanged.
+
+## 0.1.x, method 1.2.0
 
 - A third verdict, "revealed, post-quantum backup key registered", in the method (docs/METHOD.md, "Three verdicts")
   and the data model: `revealed.withBackup` and `breakdown.<group>.revealedWithBackup` as `{ checked, count, share }`.
