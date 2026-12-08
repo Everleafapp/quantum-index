@@ -48,7 +48,7 @@ test("classify", () => {
 
 const chain: EvmChainConfig = {
   id: "testnet", name: "Test", family: "evm", chainId: 99, symbol: "ETH", decimals: 18,
-  sampleSize: 50, windowBlocks: 2, maxWindowBlocks: 2, confirmations: 3, minIntervalMs: 0, endpoints: ["https://rpc.example"],
+  sampleSize: 50, windows: 1, windowGap: 0, windowBlocks: 2, maxWindowBlocks: 2, confirmations: 3, minIntervalMs: 0, endpoints: ["https://rpc.example"],
 };
 
 function mock(seen: Seen[] = [], withLogs = false) {

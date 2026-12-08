@@ -91,7 +91,7 @@ test("candidates: writable accounts of non-vote transactions", () => {
 
 const chain: SolanaConfig = {
   id: "solana", name: "Solana", family: "solana", symbol: "SOL", decimals: 9,
-  sampleSize: 100, windowBlocks: 2, confirmations: 0, minIntervalMs: 0, endpoints: ["https://sol.example"],
+  sampleSize: 100, windows: 1, windowGap: 0, windowBlocks: 2, confirmations: 0, minIntervalMs: 0, endpoints: ["https://sol.example"],
 };
 
 test("sampleSolana end to end", async () => {

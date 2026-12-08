@@ -89,7 +89,7 @@ test("write methods are refused", async () => {
 
 const chain: StarknetConfig = {
   id: "starknet", name: "Starknet", family: "starknet", chainId: "0x534e5f4d41494e", symbol: "STRK", decimals: 18,
-  sampleSize: 100, windowBlocks: 2, confirmations: 1, minIntervalMs: 0, maxWindowBlocks: 2, endpoints: ["https://sn.example"],
+  sampleSize: 100, windows: 1, windowGap: 0, windowBlocks: 2, confirmations: 1, minIntervalMs: 0, maxWindowBlocks: 2, endpoints: ["https://sn.example"],
 };
 
 test("sampleStarknet end to end with a fake node", async () => {
